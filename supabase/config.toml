@@ -1,0 +1,2 @@
+[functions.vd-email-worker]
+verify_jwt = false

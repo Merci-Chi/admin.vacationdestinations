@@ -1,5 +1,5 @@
 // Deploy only after configuring the dedicated project, verified sender and worker secret.
-// Set platform JWT verification as appropriate for the scheduler. The additional secret is required.
+// Platform JWT verification OFF. The dedicated high-entropy worker secret is required on each request.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
 function required(name: string) {
@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   try {
     if (req.headers.get("x-vd-worker-secret") !== required("VD_WORKER_SECRET")) return new Response("Unauthorized", {status:401});
     const db = createClient(required("SUPABASE_URL"), required("SUPABASE_SERVICE_ROLE_KEY"));
-    const apiKey = required("RESEND_API_KEY"), from = required("VD_FROM_EMAIL"), replyTo = required("VD_REPLY_TO");
+    const apiKey = required("VD_RESEND_API_KEY"), from = required("VD_FROM_EMAIL"), replyTo = required("VD_REPLY_TO");
     // Lost worker leases are surfaced for manual inspection, not automatically resent.
     await db.from("vd_email_jobs").update({status:"failed",last_error:"Worker lease expired; verify provider delivery before retry.",lease_until:null}).eq("status","sending").lt("lease_until",new Date().toISOString());
     const {data:jobs,error} = await db.rpc("vd_claim_email_jobs");
