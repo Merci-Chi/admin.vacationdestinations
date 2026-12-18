@@ -1,3 +1,4 @@
+import {cookiePolicy,cookieUpdatedAt} from './cookie-policy.js';
 import {catalog, importedPolicies} from './source-data.js';
 export const templateDefinitions = [
  ['verify','Authentication','Verify your email','Verify your email to securely access your vacation request.','At first verification'],
@@ -45,9 +46,10 @@ export const policyDefinitions = [
  ['package-terms','Package Terms & Conditions',importedPolicies['package-terms']],
  ['sms-consent','SMS & Communications Consent',importedPolicies['sms-consent']],
  ['privacy-policy','Privacy Policy',importedPolicies['privacy-policy']],
+ ['cookie-policy','Cookie Policy',cookiePolicy],
  ['cancellation','Cancellation Policy',''],['refund','Refund Policy',''],['date-change','Date Change Policy',''],
  ['website','Website Terms of Use',''],['marketing','Marketing Consent','']
-].map(([id,title,content])=>({id,title,content,draft:content,version:content?1:0,published:!!content,scope:'All destinations',required:id==='package-terms',history:content?[{version:1,content,publishedAt:'Imported from public website'}]:[]}));
+].map(([id,title,content])=>({id,title,content,draft:content,version:content?1:0,published:!!content,scope:'All destinations',required:id==='package-terms',publishedAt:id==='cookie-policy'?cookieUpdatedAt:id==='privacy-policy'?'2024-01-01':null,history:content?[{version:1,content,publishedAt:id==='cookie-policy'?cookieUpdatedAt:id==='privacy-policy'?'2024-01-01':null}]:[]}));
 export const seed = {package:catalog,policy:policyDefinitions,template:templateDefinitions,rule:rules,
   document:catalog.map(p=>({id:p.id,title:p.title+' welcome letter',content:'Welcome, {{first_name}}!\n\nYour vacation at {{destination}} is confirmed.\nReservation: {{reference}}\nResort confirmation: {{resort_confirmation}}\nArrival: {{checkin}}\nDeparture: {{checkout}}\n\nCheck-in location and times: {{instructions}}\n\nBring any documents and payment method required by your accepted package terms. Review the resort fees and presentation details before traveling.\n\nQuestions? Contact Reservations@vacationdestinationsfl.com or (863) 345-0578.'})),
   setting:[{id:'business',name:'Vacation Destinations',replyTo:'Reservations@vacationdestinationsfl.com',sender:'Reservations@vacationdestinationsfl.com',phone:'(863) 345-0578',timezone:'America/New_York',processor:'Disconnected'}]};

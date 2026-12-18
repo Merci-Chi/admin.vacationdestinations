@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),{JSDOM}=require('jsdom');
+(async()=>{
+ const dom=new JSDOM('<div id="app"></div><dialog id="dialog"></dialog><div id="toast"></div>',{url:'https://example.test/'});
+ const w=dom.window;Object.assign(global,{document:w.document,window:w,location:w.location,localStorage:w.localStorage,FormData:w.FormData,HTMLImageElement:w.HTMLImageElement});
+ const d=document.querySelector('dialog');d.showModal=()=>d.setAttribute('open','');d.close=()=>d.removeAttribute('open');
+ const wait=()=>new Promise(r=>setTimeout(r,35));const q=s=>{const el=document.querySelector(s);assert.ok(el,s);return el};
+ const click=async s=>{q(s).click();await wait()};
+ const {demoData}=await import('../data.js');const existing=demoData();existing.policy=existing.policy.filter(p=>p.id!=='cookie-policy');localStorage.setItem('vd-admin-demo-v2',JSON.stringify(existing));
+ await import('../app.js');await wait();
+ q('.sidebar').scrollTop=211;await click('[data-action="nav"][data-id="email"]');assert.equal(q('.sidebar').scrollTop,211);
+ q('.email-template-scroll').scrollTop=333;q('.email-preview-scroll').scrollTop=88;
+ const next=[...document.querySelectorAll('[data-action="template"]')].find(b=>!b.classList.contains('active'));next.click();await wait();
+ assert.equal(q('.email-template-scroll').scrollTop,333);assert.equal(q('.email-preview-scroll').scrollTop,0);assert.equal(q('.sidebar').scrollTop,211);
+ await click('[data-action="nav"][data-id="settings"]');assert.equal(q('.sidebar').scrollTop,211);assert.doesNotMatch(q('.content').textContent,/supabase|worker|sample data|SMTP \/ IMAP/i);
+ await click('[data-action="nav"][data-id="integrations"]');assert.equal(document.querySelectorAll('.provider-card').length,5);assert.ok([...document.querySelectorAll('.provider-card')].every(c=>c.textContent.includes('Not connected')));
+ await click('[data-action="nav"][data-id="policies"]');await click('[data-action="policy"][data-id="cookie-policy"]');assert.match(q('.content').textContent,/December 18, 2026/);
+ const draft=q('#policy-form textarea');draft.value=draft.value+'\n\nUpdated example.';
+ await click('[data-action="publish-policy"]');q('[name="approved"]').checked=true;
+ const f=q('#modal-form');f.dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:q('#modal-form [type="submit"]')}));await wait();
+ const p=JSON.parse(localStorage.getItem('vd-admin-demo-v2')).policy.find(p=>p.id==='cookie-policy');
+ assert.equal(p.version,2);assert.ok(p.publishedAt&&p.history.at(-1).publishedAt===p.publishedAt);assert.match(p.content,/Updated example/);
+ console.log('PASS: sidebar and template scroll preserved, preview changes independently, provider cards, existing saved workspace Cookie Policy upgrade, publish timestamp');
+ dom.window.close();process.exit(0);
+})().catch(e=>{console.error(e);process.exit(1)});

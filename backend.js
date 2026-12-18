@@ -1,5 +1,5 @@
 import {config} from './config.js';
-import {demoData} from './data.js';
+import {demoData,seed} from './data.js';
 import {normalizePackages} from './packages.js';
 const configured=Boolean(config.supabaseUrl && config.supabasePublishableKey);
 export const isDemo=!configured && config.allowDemo;
@@ -11,7 +11,7 @@ export async function connect(){
 }
 export function client(){return db}
 export async function load(){
- if(isDemo){try{records=JSON.parse(localStorage.getItem(DKEY))||demoData()}catch{records=demoData()}records.package=normalizePackages(records.package||[],{defaultFeatured:true});for(const r of records.reservation||[])for(const h of r.history||[])if(h.action==='Demo reservation created')h.action='Reservation created';for(const e of records.email||[])if(e.status==='Simulated')e.status='Unsynced';return records}
+ if(isDemo){try{records=JSON.parse(localStorage.getItem(DKEY))||demoData()}catch{records=demoData()}records.package=normalizePackages(records.package||[],{defaultFeatured:true});records.policy??=[];if(!records.policy.some(p=>p.id==='cookie-policy'))records.policy.push(structuredClone(seed.policy.find(p=>p.id==='cookie-policy')));records.integrations=[];for(const r of records.reservation||[])for(const h of r.history||[])if(h.action==='Demo reservation created')h.action='Reservation created';for(const e of records.email||[])if(e.status==='Simulated')e.status='Unsynced';return records}
  if(!db)throw Error('Configure the Supabase project before signing in.');
  const {data,error}=await db.from('vd_admin_records').select('kind,record_id,body').order('updated_at',{ascending:false});
  if(error)throw Error(error.message);
@@ -19,6 +19,10 @@ export async function load(){
  const {data:jobs,error:je}=await db.from('vd_email_jobs').select('*').order('due_at',{ascending:false}).limit(500);
  if(je)throw Error(je.message);
  records.package=normalizePackages(records.package||[]);
+ const {data:published,error:pe}=await db.from('vd_public_policies').select('id,version,published_at');
+ if(!pe)for(const p of records.policy||[]){const row=published.find(x=>x.id===p.id&&x.version===p.version);if(row)p.publishedAt=p.version===1&&p.id==='privacy-policy'?'2024-01-01':p.version===1&&p.id==='cookie-policy'?'2026-12-18':row.published_at;}
+ const {data:providers,error:ie}=await db.from('vd_integration_status').select('provider,status,checked_at');
+ records.integrations=ie?null:(providers||[]);
  records.email=jobs.map(j=>({id:j.id,reservationId:j.reservation_id,to:j.recipient,subject:j.subject,body:j.body,status:j.status,due:j.due_at,templateId:j.template_id}));
  return records;
 }
