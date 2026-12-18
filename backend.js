@@ -1,5 +1,6 @@
 import {config} from './config.js';
 import {demoData} from './data.js';
+import {normalizePackages} from './packages.js';
 const configured=Boolean(config.supabaseUrl && config.supabasePublishableKey);
 export const isDemo=!configured && config.allowDemo;
 let db=null, records=null;
@@ -10,13 +11,14 @@ export async function connect(){
 }
 export function client(){return db}
 export async function load(){
- if(isDemo){try{records=JSON.parse(localStorage.getItem(DKEY))||demoData()}catch{records=demoData()}return records}
+ if(isDemo){try{records=JSON.parse(localStorage.getItem(DKEY))||demoData()}catch{records=demoData()}records.package=normalizePackages(records.package||[],{defaultFeatured:true});return records}
  if(!db)throw Error('Configure the Supabase project before signing in.');
  const {data,error}=await db.from('vd_admin_records').select('kind,record_id,body').order('updated_at',{ascending:false});
  if(error)throw Error(error.message);
  records={};for(const r of data){(records[r.kind]??=[]).push({...r.body,id:r.record_id})}
  const {data:jobs,error:je}=await db.from('vd_email_jobs').select('*').order('due_at',{ascending:false}).limit(500);
  if(je)throw Error(je.message);
+ records.package=normalizePackages(records.package||[]);
  records.email=jobs.map(j=>({id:j.id,reservationId:j.reservation_id,to:j.recipient,subject:j.subject,body:j.body,status:j.status,due:j.due_at,templateId:j.template_id}));
  return records;
 }
@@ -29,12 +31,26 @@ export async function identity(){
 }
 export async function save(kind,item){
  if(!item.id)throw Error('Record ID is required.');
- if(isDemo){const list=records[kind]??=[];const i=list.findIndex(x=>x.id===item.id);if(i>=0)list[i]=structuredClone(item);else list.unshift(structuredClone(item));localStorage.setItem(DKEY,JSON.stringify(records));return item}
+ if(isDemo){const next=structuredClone(records);const list=next[kind]??=[];const i=list.findIndex(x=>x.id===item.id);if(kind==='package'&&item.featured&&list.filter(p=>p.featured&&p.id!==item.id).length>=5)throw Error('Only five packages can be featured.');if(i>=0)list[i]=structuredClone(item);else list.unshift(structuredClone(item));localStorage.setItem(DKEY,JSON.stringify(next));records=next;return item}
  if(kind==='email'){
-  const {error}=await db.rpc('vd_queue_manual_email',{p_reservation:item.reservationId,p_template:item.templateId});if(error)throw Error(error.message);
+  const {error}=await db.rpc('vd_queue_reviewed_email',{p_reservation:item.reservationId,p_template:item.templateId,p_subject:item.subject,p_body:item.body,p_request_id:item.id,p_recipient:item.to});if(error)throw Error(error.message);
  } else {
   const {error}=await db.from('vd_admin_records').upsert({kind,record_id:item.id,body:item},{onConflict:'kind,record_id'});if(error)throw Error(error.message);
  }
  return item;
 }
-export async function resetDemo(){if(!isDemo)return;localStorage.removeItem(DKEY);records=demoData();return records}
+export async function resetDemo(){if(!isDemo)return;localStorage.removeItem(DKEY);records=demoData();records.package=normalizePackages(records.package,{defaultFeatured:true});return records}
+
+export async function reorderPackages(ids){
+ if(ids.length!==records.package.length||new Set(ids).size!==ids.length||ids.some(id=>!records.package.some(p=>p.id===id)))throw Error('Package list changed. Refresh and try again.');
+ if(isDemo){const next=structuredClone(records);next.package=ids.map((id,i)=>({...next.package.find(p=>p.id===id),sortOrder:i}));localStorage.setItem(DKEY,JSON.stringify(next));records=next;return}
+ const {error}=await db.rpc('vd_reorder_packages',{p_ids:ids});if(error)throw Error(error.message);
+}
+export async function uploadPackagePhoto(file){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Choose a JPG, PNG or WebP image under 5 MB.');
+ if(isDemo){
+  const bitmap=await createImageBitmap(file);const resize=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*resize));c.height=Math.max(1,Math.round(bitmap.height*resize));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();return c.toDataURL('image/jpeg',.76);
+ }
+ const path='packages/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]);const {error}=await db.storage.from('vd-package-media').upload(path,file,{contentType:file.type});if(error)throw Error(error.message);
+ return db.storage.from('vd-package-media').getPublicUrl(path).data.publicUrl;
+}
