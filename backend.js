@@ -11,7 +11,7 @@ export async function connect(){
 }
 export function client(){return db}
 export async function load(){
- if(isDemo){try{records=JSON.parse(localStorage.getItem(DKEY))||demoData()}catch{records=demoData()}records.package=normalizePackages(records.package||[],{defaultFeatured:true});return records}
+ if(isDemo){try{records=JSON.parse(localStorage.getItem(DKEY))||demoData()}catch{records=demoData()}records.package=normalizePackages(records.package||[],{defaultFeatured:true});for(const r of records.reservation||[])for(const h of r.history||[])if(h.action==='Demo reservation created')h.action='Reservation created';for(const e of records.email||[])if(e.status==='Simulated')e.status='Unsynced';return records}
  if(!db)throw Error('Configure the Supabase project before signing in.');
  const {data,error}=await db.from('vd_admin_records').select('kind,record_id,body').order('updated_at',{ascending:false});
  if(error)throw Error(error.message);
