@@ -153,7 +153,7 @@ begin
    if tg_op='UPDATE' and (b->>'paid')::numeric>(oldb->>'paid')::numeric and (
       jsonb_array_length(coalesce(b->'paymentHistory','[]'::jsonb))<>jsonb_array_length(coalesce(oldb->'paymentHistory','[]'::jsonb))+1
       or coalesce(b->'paymentHistory'->-1->>'reference','')=''
-      or (b->'paymentHistory'->-1->>'amount')::numeric<>(b->>'paid')::numeric-(oldb->>'paid')::numeric
+      or (b->'paymentHistory'->-1->>'amount')::numeric is distinct from (b->>'paid')::numeric-(oldb->>'paid')::numeric
       or exists(select 1 from jsonb_array_elements(coalesce(oldb->'paymentHistory','[]'::jsonb)) h where h->>'reference'=b->'paymentHistory'->-1->>'reference')
    ) then raise exception 'A unique verified external payment reference is required'; end if;
    if tg_op='INSERT' or b->>'packageId' is distinct from oldb->>'packageId' then
@@ -163,6 +163,7 @@ begin
   end if;
   if b->>'status' in ('Confirmed','Checked in','Completed') and (
    coalesce(b->>'eligible','')<>'Qualified' or not coalesce((b->>'termsAccepted')::boolean,false)
+   or not exists(select 1 from public.vd_policy_acceptances a where a.reservation_id=new.record_id and a.policy_id='package-terms' and a.version=(b->>'termsVersion')::integer)
    or coalesce(b->>'resortConfirmation','')='' or coalesce(b->>'instructions','')=''
    or nullif(b->>'checkin','') is null or nullif(b->>'checkout','') is null
    or (b->>'checkout')::date <= (b->>'checkin')::date
@@ -302,7 +303,7 @@ revoke all on function public.vd_queue_manual_email(text,text) from public,anon;
 grant execute on function public.vd_queue_manual_email(text,text) to authenticated;
 
 -- Record evidence of actual offline acceptance; never infer it from a submitted request.
-create or replace function vd_private.record_terms(p_reservation text,p_evidence text,p_method text)
+create or replace function vd_private.record_terms(p_reservation text,p_evidence text,p_method text,p_versions jsonb)
 returns void language plpgsql security definer set search_path='' as $$
 declare r jsonb; terms record; base_version integer;
 begin
@@ -310,19 +311,21 @@ begin
  if char_length(trim(p_evidence))<3 or p_method not in ('Signed document','Verified written acceptance') then raise exception 'Documented acceptance evidence required'; end if;
  select body into r from public.vd_admin_records where kind='reservation' and record_id=p_reservation for update;
  if r is null then raise exception 'Reservation not found'; end if;
+ if jsonb_typeof(p_versions) is distinct from 'array' then raise exception 'Accepted policy versions required'; end if;
  for terms in select * from public.vd_public_policies where required and (scope='All destinations' or scope=r->>'packageId') loop
+  if not exists(select 1 from jsonb_array_elements(p_versions) offered where offered->>'id'=terms.id and (offered->>'version')::integer=terms.version) then raise exception 'Terms changed while reviewing. Review and record the current versions.'; end if;
   insert into public.vd_policy_acceptances(reservation_id,policy_id,version,method,evidence_reference) values(p_reservation,terms.id,terms.version,p_method,p_evidence) on conflict(reservation_id,policy_id,version) do nothing;
   if terms.id='package-terms' then base_version:=terms.version; end if;
  end loop;
  if base_version is null then raise exception 'Published package terms are required'; end if;
  update public.vd_admin_records set body=body||jsonb_build_object('termsAccepted',true,'termsVersion',base_version,'termsEvidence',p_evidence) where kind='reservation' and record_id=p_reservation;
 end $$;
-revoke all on function vd_private.record_terms(text,text,text) from public,anon;
-grant execute on function vd_private.record_terms(text,text,text) to authenticated;
-create or replace function public.vd_record_terms(p_reservation text,p_evidence text,p_method text)
-returns void language sql security invoker set search_path='' as $$select vd_private.record_terms(p_reservation,p_evidence,p_method)$$;
-revoke all on function public.vd_record_terms(text,text,text) from public,anon;
-grant execute on function public.vd_record_terms(text,text,text) to authenticated;
+revoke all on function vd_private.record_terms(text,text,text,jsonb) from public,anon;
+grant execute on function vd_private.record_terms(text,text,text,jsonb) to authenticated;
+create or replace function public.vd_record_terms(p_reservation text,p_evidence text,p_method text,p_versions jsonb)
+returns void language sql security invoker set search_path='' as $$select vd_private.record_terms(p_reservation,p_evidence,p_method,p_versions)$$;
+revoke all on function public.vd_record_terms(text,text,text,jsonb) from public,anon;
+grant execute on function public.vd_record_terms(text,text,text,jsonb) to authenticated;
 
 -- A changed reminder rule affects pending jobs only, never already delivered messages.
 create or replace function vd_private.reschedule_rule()
