@@ -58,3 +58,14 @@ export async function uploadPackagePhoto(file){
  const path='packages/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]);const {error}=await db.storage.from('vd-package-media').upload(path,file,{contentType:file.type});if(error)throw Error(error.message);
  return db.storage.from('vd-package-media').getPublicUrl(path).data.publicUrl;
 }
+
+// Import the existing website's catalog, policies, templates and rules without sample guests.
+export async function importWebsiteCatalog(){
+ if(isDemo||!db)throw Error('Sign in to the connected workspace.');
+ const me=await identity();if(me?.role!=='owner')throw Error('Owner permission required.');
+ const packages=normalizePackages(seed.package,{defaultFeatured:!(records.package||[]).length});
+ const initial={...seed,package:packages};
+ const rows=Object.entries(initial).flatMap(([kind,items])=>items.filter(item=>!(records[kind]||[]).some(x=>x.id===item.id)).map(item=>({kind,record_id:item.id,body:item})));
+ if(!rows.length)return 0;
+ const {error}=await db.from('vd_admin_records').upsert(rows,{onConflict:'kind,record_id',ignoreDuplicates:true});if(error)throw Error(error.message);return rows.length;
+}

@@ -5,10 +5,16 @@ const standard = {'Oceanfront studio':'Oceanfront studio','2-bedroom villa':'2-B
 export function enrichPackage(p,index=0){
  const s=p.stay||'', variant=p.variant||Object.keys(standard).find(v=>s.toLowerCase().includes(v.toLowerCase()))||'';
  const source=packageMedia[p.detail]||[];
- const photos=Array.isArray(p.photos)?p.photos:source.map(url=>({url,alt:''}));
- let image=p.image||photos[0]?.url||'';
- if(p.image?.startsWith('images/')) image='https://merci-chi.github.io/vacationdestinations/'+p.image;
- if(!Array.isArray(p.photos)&&image&&!photos.some(x=>x.url===image))photos.unshift({url:image,alt:''});
+ const categories=['display','hotel','activities'];
+ const canonical=url=>String(url||'').replace(/^images\//,'https://merci-chi.github.io/vacationdestinations/images/');
+ let image=canonical(p.image)||source.find(x=>x.category==='display')?.url||'';
+ let photos;
+ if(!Array.isArray(p.photos))photos=source.map(x=>({...x}));
+ else if(p.photos.every(x=>categories.includes(x.category)))photos=p.photos.map(x=>({...x,url:canonical(x.url)}));
+ else photos=p.photos.flatMap(x=>{const url=canonical(x.url),matches=source.filter(s=>s.url===url);return categories.includes(x.category)?[{...x,url}]:matches.length?matches.map(s=>({...s,alt:x.alt||s.alt})): [{...x,url,category:'display'}]});
+ photos=photos.filter((x,i,arr)=>arr.findIndex(y=>y.url===x.url&&y.category===x.category)===i);
+ if(image&&!photos.some(x=>x.url===image&&x.category==='display')&&(!Array.isArray(p.photos)||p.photos.some(x=>!categories.includes(x.category))))photos.unshift({url:image,alt:'',category:'display'});
+ if(!photos.some(x=>x.url===image&&x.category==='display'))image=photos.find(x=>x.category==='display')?.url||'';
  const details=Array.isArray(p.details)?p.details:[...new Set([...(s.match(/\b(?:up to )?\d+ guests\b/gi)||[]),...(s.match(/\bsleeps\s+\d+\b/gi)||[]),...(s.match(/\b\d+ queen(?: size)? beds?\b/gi)||[]),...(s.includes('taxes included')?['Taxes included']:[])].map(x=>x[0].toUpperCase()+x.slice(1)))];
  return {...p,sortOrder:Number.isInteger(p.sortOrder)?p.sortOrder:index,featured:!!p.featured&&!!p.published,rooms:p.rooms??null,days:p.days??num(s,'days?'),nights:p.nights??num(s,'nights?'),adults:p.adults??num(s,'adults?'),children:p.children??num(s,'children'),variant:standard[variant]||variant,details,photos,image};
 }

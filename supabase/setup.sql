@@ -14,6 +14,7 @@ create table if not exists public.vd_staff (
 alter table public.vd_staff enable row level security;
 revoke all on public.vd_staff from anon, authenticated;
 grant select on public.vd_staff to authenticated;
+drop policy if exists vd_staff_self on public.vd_staff;
 create policy vd_staff_self on public.vd_staff for select to authenticated using (user_id=(select auth.uid()) and active);
 
 create or replace function public.vd_staff_role()
@@ -33,13 +34,16 @@ create table if not exists public.vd_admin_records (
 alter table public.vd_admin_records enable row level security;
 revoke all on public.vd_admin_records from anon, authenticated;
 grant select,insert,update on public.vd_admin_records to authenticated;
+drop policy if exists vd_records_read on public.vd_admin_records;
 create policy vd_records_read on public.vd_admin_records for select to authenticated using (
   (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')
 );
+drop policy if exists vd_records_insert on public.vd_admin_records;
 create policy vd_records_insert on public.vd_admin_records for insert to authenticated with check (
   (select auth.jwt()->>'aal')='aal2' and ((select public.vd_staff_role()) in ('owner','manager') or
   (kind='reservation' and (select public.vd_staff_role())='agent'))
 );
+drop policy if exists vd_records_update on public.vd_admin_records;
 create policy vd_records_update on public.vd_admin_records for update to authenticated
 using ((select auth.jwt()->>'aal')='aal2' and ((select public.vd_staff_role()) in ('owner','manager') or (kind='reservation' and (select public.vd_staff_role())='agent')))
 with check ((select auth.jwt()->>'aal')='aal2' and ((select public.vd_staff_role()) in ('owner','manager') or (kind='reservation' and (select public.vd_staff_role())='agent')));
@@ -103,10 +107,15 @@ alter table public.vd_audit_log enable row level security;
 revoke all on public.vd_public_packages,public.vd_public_policies,public.vd_policy_versions,public.vd_policy_acceptances,public.vd_audit_log from anon,authenticated;
 grant select on public.vd_public_packages,public.vd_public_policies to anon,authenticated;
 grant select on public.vd_policy_versions,public.vd_policy_acceptances,public.vd_audit_log to authenticated;
+drop policy if exists vd_public_packages_read on public.vd_public_packages;
 create policy vd_public_packages_read on public.vd_public_packages for select to anon,authenticated using(true);
+drop policy if exists vd_public_policies_read on public.vd_public_policies;
 create policy vd_public_policies_read on public.vd_public_policies for select to anon,authenticated using(true);
+drop policy if exists vd_versions_staff on public.vd_policy_versions;
 create policy vd_versions_staff on public.vd_policy_versions for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) is not null);
+drop policy if exists vd_acceptances_staff on public.vd_policy_acceptances;
 create policy vd_acceptances_staff on public.vd_policy_acceptances for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) is not null);
+drop policy if exists vd_audit_staff on public.vd_audit_log;
 create policy vd_audit_staff on public.vd_audit_log for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager'));
 
 create table if not exists public.vd_email_jobs (
@@ -129,6 +138,7 @@ create index if not exists vd_email_due on public.vd_email_jobs(status,due_at);
 alter table public.vd_email_jobs enable row level security;
 revoke all on public.vd_email_jobs from anon,authenticated;
 grant select on public.vd_email_jobs to authenticated;
+drop policy if exists vd_email_read on public.vd_email_jobs;
 create policy vd_email_read on public.vd_email_jobs for select to authenticated using (
  (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')
 );
@@ -180,6 +190,7 @@ begin
  return new;
 end $$;
 revoke all on function vd_private.validate_record() from public,anon,authenticated;
+drop trigger if exists vd_validate on public.vd_admin_records;
 create trigger vd_validate before insert or update on public.vd_admin_records for each row execute function vd_private.validate_record();
 
 -- A private trigger maintains public-only snapshots and an append-only policy history.
@@ -208,6 +219,7 @@ begin
  return new;
 end $$;
 revoke all on function vd_private.publish_record() from public,anon,authenticated;
+drop trigger if exists vd_publish on public.vd_admin_records;
 create trigger vd_publish after insert or update on public.vd_admin_records for each row execute function vd_private.publish_record();
 
 create or replace function vd_private.render_text(t text,r jsonb)
@@ -283,6 +295,7 @@ begin
  return new;
 end $$;
 revoke all on function vd_private.schedule_reservation() from public,anon,authenticated;
+drop trigger if exists vd_schedule on public.vd_admin_records;
 create trigger vd_schedule after insert or update on public.vd_admin_records for each row execute function vd_private.schedule_reservation();
 
 create or replace function vd_private.manual_email(p_reservation text,p_template text)
@@ -346,6 +359,7 @@ begin
  return new;
 end $$;
 revoke all on function vd_private.reschedule_rule() from public,anon,authenticated;
+drop trigger if exists vd_rule_update on public.vd_admin_records;
 create trigger vd_rule_update after update on public.vd_admin_records for each row execute function vd_private.reschedule_rule();
 
 -- Only the email worker service role can claim and finalize jobs.
