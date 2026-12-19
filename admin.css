@@ -322,3 +322,20 @@ dialog{width:min(800px,calc(100% - 24px));max-height:91dvh;overflow:auto}.dialog
 .dialog-feedback{flex:0 0 100%;padding:10px 12px;border-radius:8px;background:#e2f1e9;color:#075a50;font-size:14px;overflow-wrap:anywhere}
 .dialog-feedback.bad{background:#fce8e7;color:#972d34}
 .dialog-feedback[hidden]{display:none}
+
+/* Account setup and personal profile */
+.account-profile-panel{margin-bottom:18px}
+.account-profile-panel form{max-width:500px}
+.password-requirements{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;list-style:none;margin:0;padding:10px 12px;background:#f2f6f1;border:1px solid #e1e8df;border-radius:9px;font-size:12px;color:var(--muted)}
+.password-requirements li{display:flex;align-items:baseline;gap:6px}
+.password-requirements li span{font-weight:900;color:#82928c}
+.password-requirements .met,.password-requirements .met span,.password-match.met{color:var(--success);font-weight:800}
+.password-match{min-height:18px;font-size:12px}
+.password-match.mismatch{color:var(--danger)}
+.topbar .account-name{display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media screen and (max-width:519px){
+ .topbar .account-name{display:block;max-width:clamp(52px,17vw,90px);font-size:12px}
+ .topbar .right .badge{display:none}
+ .auth-card{gap:14px}
+ .password-requirements{grid-template-columns:1fr}
+}

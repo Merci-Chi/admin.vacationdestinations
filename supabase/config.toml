@@ -1,2 +1,6 @@
 [functions.vd-email-worker]
 verify_jwt = false
+
+[functions.vd-account-profile]
+# Validates Supabase JWT and MFA in the function.
+verify_jwt = false

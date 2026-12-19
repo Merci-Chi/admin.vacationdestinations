@@ -29,8 +29,15 @@ export async function load(){
 export async function identity(){
  if(isDemo)return {name:'Jennifer',role:'owner'};
  const {data:{user},error}=await db.auth.getUser();if(error||!user)return null;
- const {data,error:se}=await db.from('vd_staff').select('name,role,active').eq('user_id',user.id).maybeSingle();
+ const {data,error:se}=await db.from('vd_staff').select('name,role,active,setup_required,setup_completed_at').eq('user_id',user.id).maybeSingle();
  if(se||!data?.active)throw Error('Your account does not have active Vacation Destinations staff access.');
+ return data;
+}
+export async function saveAccountProfile(payload){
+ if(!db)throw Error('Please sign in.');
+ const {data,error}=await db.functions.invoke('vd-account-profile',{body:payload});
+ if(error){let message='Unable to update your account. Try again.';try{const result=await error.context?.json();if(typeof result?.error==='string')message=result.error}catch{}throw Error(message)}
+ if(!data?.name)throw Error('Account service did not confirm the update.');
  return data;
 }
 export async function save(kind,item){
