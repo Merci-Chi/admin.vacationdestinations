@@ -45,12 +45,33 @@ function modal(name,body,submitLabel,handler){dialog.innerHTML='<div class="pane
 function setPage(p){if(!labels[p])return;page=p;detail=null;tab='Overview';filter='All';query='';mobile=false;location.hash=p;render()}
 function openReservation(id){closeDialog();detail=id;page='reservations';tab='Overview';mobile=false;location.hash='reservations/'+encodeURIComponent(id);render()}
 function nav(){return '<aside class="sidebar '+(mobile?'open':'')+'">'+brand()+groups.map(([heading,items])=>'<div class="navgroup"><div class="nav-caption">'+heading+'</div>'+items.map(([p,l,i])=>'<button class="navbutton '+(p===page?'active':'')+'" data-action="nav" data-id="'+p+'"><span aria-hidden="true">'+icon(i)+'</span>'+l+(p==='reservations'&&res().filter(r=>r.status==='New request').length?'<span class="count">'+res().filter(r=>r.status==='New request').length+'</span>':'')+'</button>').join('')+'</div>').join('')+'<div class="footer-nav">'+button('Sign out','logout',{class:'ghost'})+'</div></aside>'}
+function accountMenu(){
+ const name=user.name||'Staff';
+ const initials=name.slice(0,2).toUpperCase()||'VD';
+ return '<div class="account-menu"><button type="button" class="account-trigger" data-account-toggle aria-label="Account settings for '+esc(name)+'" aria-expanded="false" aria-controls="account-dropdown"><span class="avatar">'+esc(initials)+'</span><strong class="account-name">'+esc(name)+'</strong>'+icon('chevron-down')+'</button><div id="account-dropdown" class="account-dropdown" hidden><div class="account-dropdown-heading"><strong>'+esc(name)+'</strong><span>'+esc(user.role?user.role.charAt(0).toUpperCase()+user.role.slice(1):'Staff')+'</span></div><button type="button" class="account-option" data-action="nav" data-id="settings">'+icon('settings')+'Settings</button><button type="button" class="account-option" data-action="nav" data-id="integrations">'+icon('link')+'Integrations</button><div class="account-divider"></div><button type="button" class="account-option account-signout" data-action="logout">'+icon('log-out')+'Sign out</button></div></div>';
+}
+function setAccountMenu(open,restoreFocus=false){
+ const trigger=document.querySelector('[data-account-toggle]'),dropdown=document.querySelector('#account-dropdown');
+ if(!trigger||!dropdown)return;
+ trigger.setAttribute('aria-expanded',String(open));
+ dropdown.hidden=!open;
+ if(restoreFocus)trigger.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+ const trigger=e.target.closest('[data-account-toggle]');
+ if(trigger){setAccountMenu(trigger.getAttribute('aria-expanded')!=='true');return}
+ if(!e.target.closest('.account-menu')||e.target.closest('.account-option'))setAccountMenu(false);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.querySelector('[data-account-toggle][aria-expanded="true"]')){e.preventDefault();setAccountMenu(false,true)}
+});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.account-menu'))setAccountMenu(false)});
 let sidebarPosition=0,previousPage=null;
 function render(){const oldSidebar=app.querySelector?.('.sidebar');if(oldSidebar&&window.getComputedStyle?.(oldSidebar)?.display!=='none')sidebarPosition=oldSidebar.scrollTop;
  const oldList=app.querySelector?.('.email-template-scroll'),oldPreview=app.querySelector?.('.email-preview-scroll');
  const listPosition=oldList?.scrollTop||0,previewPosition=oldPreview?.scrollTop||0,oldTemplate=oldPreview?.dataset.template,oldGroup=oldList?.dataset.group;
  const focused=document.activeElement,focusAction=focused?.dataset?.action,focusId=focused?.dataset?.id;
- if(!user){renderAuth();return}const view=({dashboard,reservations,calendar,customers,destinations,payments,email,automations,documents,policies,reports,staff,integrations,settings})[page];app.innerHTML='<div class="shell">'+nav()+'<div class="mobile-overlay '+(mobile?'open':'')+'" data-action="menu"></div><main class="main"><header class="topbar"><div class="row">'+button('☰','menu',{class:'menu icon'})+'<span class="breadcrumb">Workspace / '+esc(labels[page])+'</span></div><div class="right"><a class="btn website" target="_blank" rel="noopener" href="'+esc(config.publicSiteUrl)+'">View website '+icon('external-link')+'</a>'+(isDemo?'<span title="Sample records; changes are stored in this browser.">'+badge('Unsynced','amber')+'</span>':badge('Connected','green'))+'<div class="avatar">'+esc(user.name?.slice(0,2).toUpperCase()||'VD')+'</div><strong class="account-name">'+esc(user.name||'Staff')+'</strong></div></header><div class="content">'+view()+'</div></main></div>';
+ if(!user){renderAuth();return}const view=({dashboard,reservations,calendar,customers,destinations,payments,email,automations,documents,policies,reports,staff,integrations,settings})[page];app.innerHTML='<div class="shell">'+nav()+'<div class="mobile-overlay '+(mobile?'open':'')+'" data-action="menu"></div><main class="main"><header class="topbar"><div class="row">'+button('☰','menu',{class:'menu icon'})+'<span class="breadcrumb">Workspace / '+esc(labels[page])+'</span></div><div class="right"><button type="button" class="btn website" disabled title="Website link unavailable for now">View website '+icon('external-link')+'</button>'+(isDemo?'<span title="Sample records; changes are stored in this browser.">'+badge('Unsynced','amber')+'</span>':badge('Connected','green'))+accountMenu()+'</div></header><div class="content">'+view()+'</div></main></div>';
  const sidebar=app.querySelector?.('.sidebar');if(sidebar)sidebar.scrollTop=sidebarPosition;
  const listPanel=app.querySelector?.('.email-template-scroll'),previewPanel=app.querySelector?.('.email-preview-scroll');
  if(listPanel&&oldGroup===listPanel.dataset.group)listPanel.scrollTop=listPosition;
