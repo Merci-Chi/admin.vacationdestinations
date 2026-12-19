@@ -1,12 +1,12 @@
-import {config} from './config.js';
-import {demoData,seed} from './data.js';
-import {normalizePackages} from './packages.js';
+import {config} from './config.js?v=20261219-live-1';
+import {demoData,seed} from './data.js?v=20261219-live-1';
+import {normalizePackages} from './packages.js?v=20261219-live-1';
 const configured=Boolean(config.supabaseUrl && config.supabasePublishableKey);
-export const isDemo=!configured && config.allowDemo;
+export const isDemo=false;
 let db=null, records=null;
 const DKEY='vd-admin-demo-v2';
 export async function connect(){
- if(configured){const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');db=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
+ if(configured){try{localStorage.removeItem(DKEY)}catch{}const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');db=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
  return db;
 }
 export function client(){return db}

@@ -1,12 +1,12 @@
 import {packageMedia} from './package-media.js';
-import {catalog} from './source-data.js';
+import {catalog} from './source-data.js?v=20261219-live-1';
 const num=(s,word)=>Number(String(s||'').match(new RegExp('(\\d+)\\s*'+word,'i'))?.[1])||null;
 const standard = {'Oceanfront studio':'Oceanfront studio','2-bedroom villa':'2-Bedroom Villa','Studio':'Studio'};
 export function enrichPackage(p,index=0){
  const s=p.stay||'', variant=p.variant||Object.keys(standard).find(v=>s.toLowerCase().includes(v.toLowerCase()))||'';
  const source=packageMedia[p.detail]||[];
  const categories=['display','hotel','activities'];
- const canonical=url=>String(url||'').replace(/^images\//,'https://merci-chi.github.io/vacationdestinations/images/');
+ const canonical=url=>String(url||'').replace(/^images\//,'https://vacationdestinationfl.com/images/');
  let image=canonical(p.image)||source.find(x=>x.category==='display')?.url||'';
  let photos;
  if(!Array.isArray(p.photos))photos=source.map(x=>({...x}));

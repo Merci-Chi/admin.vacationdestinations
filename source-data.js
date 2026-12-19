@@ -3,209 +3,1092 @@ export const catalog = [
     "title": "Summer Bay Orlando · 1-Bedroom Condo",
     "price": 149,
     "stay": "5 days · 4 nights · 1-Bedroom Condo",
-    "image": "images/summer-bay/resort-01.webp",
+    "image": "https://vacationdestinationfl.com/images/summer-bay/resort-01.webp",
     "detail": "details/summer1.html",
     "variant": "1-Bedroom Condo",
     "id": "pkg-orlando-florida-std",
     "published": true,
     "description": "",
     "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Summer Bay Orlando · 2-Bedroom Condo",
-    "price": 199,
-    "stay": "5 days · 4 nights · 2-Bedroom Condo",
-    "image": "images/summer-bay/resort-01.webp",
-    "detail": "details/summer1.html",
-    "variant": "2-Bedroom Condo",
-    "id": "pkg-orlando-fl-ste",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Daytona Beach",
-    "price": 99,
-    "stay": "4 days / 3 nights · Oceanfront studio",
-    "image": "images/daytona/resort-01.webp",
-    "detail": "details/daytona.html",
-    "variant": "",
-    "id": "pkg-daytona-beach-fl",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Hilton Head",
-    "price": 99,
-    "stay": "4 days · 3 nights · 4 guests · 2 adults, 2 children",
-    "image": "",
-    "detail": "details/hilton.html",
-    "variant": "",
-    "id": "package-hilton-head",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Las Vegas",
-    "price": 99,
-    "stay": "4 days · 3 nights · Up to 4 guests",
-    "image": "",
-    "detail": "details/vegas.html",
-    "variant": "",
-    "id": "pkg-las-vegas-nv",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/Los_Angeles"
-  },
-  {
-    "title": "Gatlinburg",
-    "price": 59,
-    "stay": "4 days · 3 nights · Studio · sleeps 4",
-    "image": "",
-    "detail": "details/gatlinburg.html",
-    "variant": "",
-    "id": "pkg-gatlinburg",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Williamsburg",
-    "price": 99,
-    "stay": "4 days · 3 nights · 2 queen beds · sleeps 4",
-    "image": "",
-    "detail": "details/legacy-15.html",
-    "variant": "",
-    "id": "intpkg-cancun-mx",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Pocono Mountains",
-    "price": 99,
-    "stay": "4 days · 3 nights · Pocono Villas by Exploria · 2-bedroom villa",
-    "image": "",
-    "detail": "details/legacy-16.html",
-    "variant": "",
-    "id": "pkg-branson-mo",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Hyatt Resort Getaways",
-    "price": 799,
-    "stay": "5 days · 4 nights · Studio · 2 guests · taxes included",
-    "image": "",
-    "detail": "details/hyatt.html",
-    "variant": "",
-    "id": "intpkg-freeport-bahamas",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Lake Havasu",
-    "price": 149,
-    "stay": "4 days · 3 nights · 4 guests · 2 adults, 2 children",
-    "image": "",
-    "detail": "details/legacy-17.html",
-    "variant": "",
-    "id": "intpkg-cabo-san-lucas-mx",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/Los_Angeles"
-  },
-  {
-    "title": "Westgate Town Center Resort · 1-Bedroom Condo",
-    "price": 99,
-    "stay": "4 days · 3 nights · 1-Bedroom Condo",
-    "image": "",
-    "detail": "details/legacy-18.html",
-    "variant": "1-Bedroom Condo",
-    "id": "pkg-westgate-town-center-1br",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Westgate Town Center Resort · 2-Bedroom Condo",
-    "price": 199,
-    "stay": "4 days · 3 nights · 2-Bedroom Condo",
-    "image": "",
-    "detail": "details/legacy-18.html",
-    "variant": "2-Bedroom Condo",
-    "id": "pkg-westgate-town-center-2br",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
-  },
-  {
-    "title": "Holiday Inn Kissimmee",
-    "price": 99,
-    "stay": "4 days · 3 nights · 2 beds · sleeps 4",
-    "image": "",
-    "detail": "details/holiday.html",
-    "variant": "",
-    "id": "package-orlando-fl-the-club-at-holiday-inn-resort-by-kissimmee-park",
-    "published": true,
-    "description": "",
-    "fees": 0,
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "sortOrder": 0,
+    "featured": true,
+    "days": 5,
+    "nights": 4,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-01.webp",
+        "alt": "Summer Bay Orlando resort and private lake",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-11.webp",
+        "alt": "Outdoor dining terrace",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-22.webp",
+        "alt": "On-site dining",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-23.webp",
+        "alt": "Food and drinks",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-01.webp",
+        "alt": "Aerial view of Summer Bay Orlando and its lake",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-07.webp",
+        "alt": "Condo living and dining area",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-08.webp",
+        "alt": "Open-plan condo with kitchen and dining",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-09.webp",
+        "alt": "Condo bedroom with en-suite bathroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-10.webp",
+        "alt": "Living room and balcony",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-12.webp",
+        "alt": "Condo bathroom and bathtub",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-13.webp",
+        "alt": "Second bedroom with two beds",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-15.webp",
+        "alt": "Resort buildings and lake from above",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-16.webp",
+        "alt": "Condo kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-19.webp",
+        "alt": "One-bedroom condo kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-20.webp",
+        "alt": "Condo dining and living space",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-21.webp",
+        "alt": "Private balcony overlooking the lake",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-02.webp",
+        "alt": "Boardwalk to the beach at Summer Bay Orlando",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-03.webp",
+        "alt": "Lakeside beach and palm trees",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-04.webp",
+        "alt": "Fishing pier on the resort lake",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-05.webp",
+        "alt": "Jet skis by the lake",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-06.webp",
+        "alt": "Boating on the resort lake",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-14.webp",
+        "alt": "Resort pool and sun loungers",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-17.webp",
+        "alt": "Swimming pool and clubhouse",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-18.webp",
+        "alt": "Zip-lining adventure",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-24.webp",
+        "alt": "Lakeside seating and water sports",
+        "category": "activities"
+      }
+    ]
   },
   {
     "title": "Myrtle Beach",
     "price": 99,
-    "stay": "4 days · 3 nights · 4 guests · 2 adults, 2 children",
-    "image": "",
+    "stay": "4 days · 3 nights · Studio",
+    "image": "https://vacationdestinationfl.com/images/packages/virginia/photo-01.webp",
     "detail": "details/myrtle.html",
     "variant": "",
     "id": "pkg-virginia-beach",
     "published": true,
     "description": "",
     "fees": 0,
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "sortOrder": 1,
+    "featured": true,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-01.webp",
+        "alt": "Oceanfront resort at sunset",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-03.webp",
+        "alt": "Beachside bar",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-04.webp",
+        "alt": "Restaurant seating",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-05.webp",
+        "alt": "Food selection",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-10.webp",
+        "alt": "Drinks selection",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-01.webp",
+        "alt": "Oceanfront resort at sunset",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-06.webp",
+        "alt": "Hotel room",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-07.webp",
+        "alt": "Hotel bedroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-08.webp",
+        "alt": "Balcony and ocean view",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-02.webp",
+        "alt": "Beach and ocean",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/virginia/photo-11.webp",
+        "alt": "Beachfront recreation",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Daytona Beach",
+    "price": 99,
+    "stay": "4 days / 3 nights · Oceanfront studio",
+    "image": "https://vacationdestinationfl.com/images/daytona/resort-01.webp",
+    "detail": "details/daytona.html",
+    "variant": "",
+    "id": "pkg-daytona-beach-fl",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 2,
+    "featured": true,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-01.webp",
+        "alt": "Daytona Beach oceanfront resort and pool",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-02.webp",
+        "alt": "Studio sleeping area",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-03.webp",
+        "alt": "Studio kitchen and dining area",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-04.webp",
+        "alt": "Studio bathroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-09.webp",
+        "alt": "Ocean-view studio living and dining area",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-10.webp",
+        "alt": "Studio lounge and kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-11.webp",
+        "alt": "Beachfront resort from above",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-01.webp",
+        "alt": "Oceanfront resort and outdoor pool",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-05.webp",
+        "alt": "Resort pool deck",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-06.webp",
+        "alt": "Indoor heated pool",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-07.webp",
+        "alt": "Outdoor pool and sun loungers",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/daytona/resort-08.webp",
+        "alt": "Pool overlooking the Atlantic",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Hilton Head",
+    "price": 99,
+    "stay": "4 days · 3 nights · 4 guests · 2 adults, 2 children",
+    "image": "https://vacationdestinationfl.com/images/packages/hilton/photo-01.webp",
+    "detail": "details/hilton.html",
+    "variant": "",
+    "id": "package-hilton-head",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 3,
+    "featured": true,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": 2,
+    "children": 2,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/hilton/photo-01.webp",
+        "alt": "Resort pool and grounds",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/hilton/photo-03.webp",
+        "alt": "Dining and breakfast area",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/hilton/photo-02.webp",
+        "alt": "Suite with two beds",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/hilton/photo-01.webp",
+        "alt": "Resort pool and grounds",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Gatlinburg",
+    "price": 59,
+    "stay": "4 days · 3 nights · Studio · sleeps 4",
+    "image": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-01.webp",
+    "detail": "details/gatlinburg.html",
+    "variant": "",
+    "id": "pkg-gatlinburg",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 4,
+    "featured": true,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-01.webp",
+        "alt": "Cabin exterior",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-01.webp",
+        "alt": "Cabin exterior",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-06.webp",
+        "alt": "Cabin balcony",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-07.webp",
+        "alt": "Resort and mountain setting",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-02.webp",
+        "alt": "Mountain views",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-03.webp",
+        "alt": "Indoor waterpark tubing",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-04.webp",
+        "alt": "Waterpark lazy river",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/gatlinburg/photo-05.webp",
+        "alt": "Waterfall and grounds",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Summer Bay Orlando · 2-Bedroom Condo",
+    "price": 199,
+    "stay": "5 days · 4 nights · 2-Bedroom Condo",
+    "image": "https://vacationdestinationfl.com/images/summer-bay/resort-01.webp",
+    "detail": "details/summer1.html",
+    "variant": "2-Bedroom Condo",
+    "id": "pkg-orlando-fl-ste",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 5,
+    "featured": false,
+    "days": 5,
+    "nights": 4,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-01.webp",
+        "alt": "Summer Bay Orlando resort and private lake",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-11.webp",
+        "alt": "Outdoor dining terrace",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-22.webp",
+        "alt": "On-site dining",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-23.webp",
+        "alt": "Food and drinks",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-01.webp",
+        "alt": "Aerial view of Summer Bay Orlando and its lake",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-07.webp",
+        "alt": "Condo living and dining area",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-08.webp",
+        "alt": "Open-plan condo with kitchen and dining",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-09.webp",
+        "alt": "Condo bedroom with en-suite bathroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-10.webp",
+        "alt": "Living room and balcony",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-12.webp",
+        "alt": "Condo bathroom and bathtub",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-13.webp",
+        "alt": "Second bedroom with two beds",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-15.webp",
+        "alt": "Resort buildings and lake from above",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-16.webp",
+        "alt": "Condo kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-19.webp",
+        "alt": "One-bedroom condo kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-20.webp",
+        "alt": "Condo dining and living space",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-21.webp",
+        "alt": "Private balcony overlooking the lake",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-02.webp",
+        "alt": "Boardwalk to the beach at Summer Bay Orlando",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-03.webp",
+        "alt": "Lakeside beach and palm trees",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-04.webp",
+        "alt": "Fishing pier on the resort lake",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-05.webp",
+        "alt": "Jet skis by the lake",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-06.webp",
+        "alt": "Boating on the resort lake",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-14.webp",
+        "alt": "Resort pool and sun loungers",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-17.webp",
+        "alt": "Swimming pool and clubhouse",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-18.webp",
+        "alt": "Zip-lining adventure",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/summer-bay/resort-24.webp",
+        "alt": "Lakeside seating and water sports",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Las Vegas",
+    "price": 99,
+    "stay": "4 days · 3 nights · Up to 4 guests",
+    "image": "https://vacationdestinationfl.com/images/packages/vegas/photo-01.webp",
+    "detail": "details/vegas.html",
+    "variant": "",
+    "id": "pkg-las-vegas-nv",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 6,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-01.webp",
+        "alt": "Hotel bedroom",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-05.webp",
+        "alt": "On-site dining selection",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-06.webp",
+        "alt": "Restaurant interior",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-07.webp",
+        "alt": "Burger and drinks",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-01.webp",
+        "alt": "Hotel bedroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-02.webp",
+        "alt": "Resort entrance",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-04.webp",
+        "alt": "Bathroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/vegas/photo-03.webp",
+        "alt": "Pool deck",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Williamsburg",
+    "price": 99,
+    "stay": "4 days · 3 nights · 2 queen beds · sleeps 4",
+    "image": "https://vacationdestinationfl.com/images/packages/cancun/photo-02.webp",
+    "detail": "details/legacy-15.html",
+    "variant": "",
+    "id": "intpkg-cancun-mx",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 7,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/cancun/photo-02.webp",
+        "alt": "Outdoor pool",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/cancun/photo-01.webp",
+        "alt": "Hotel bedroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/cancun/photo-03.webp",
+        "alt": "Hotel lobby lounge",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/cancun/photo-02.webp",
+        "alt": "Outdoor pool",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Pocono Mountains",
+    "price": 99,
+    "stay": "4 days · 3 nights · Pocono Villas by Exploria · 2-bedroom villa",
+    "image": "https://vacationdestinationfl.com/images/packages/branson/photo-01.webp",
+    "detail": "details/legacy-16.html",
+    "variant": "",
+    "id": "pkg-branson-mo",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 8,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-01.webp",
+        "alt": "Resort grounds in autumn",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-08.webp",
+        "alt": "Outdoor restaurant terrace",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-01.webp",
+        "alt": "Resort grounds in autumn",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-02.webp",
+        "alt": "Villa living room",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-03.webp",
+        "alt": "Fully equipped kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-04.webp",
+        "alt": "Villa bedroom",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-05.webp",
+        "alt": "Additional living space",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-06.webp",
+        "alt": "Outdoor water activity",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/branson/photo-07.webp",
+        "alt": "Outdoor pool",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Hyatt Resort Getaways",
+    "price": 799,
+    "stay": "5 days · 4 nights · Studio · 2 guests · taxes included",
+    "image": "https://vacationdestinationfl.com/images/packages/freeport/photo-01.webp",
+    "detail": "details/hyatt.html",
+    "variant": "",
+    "id": "intpkg-freeport-bahamas",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 9,
+    "featured": false,
+    "days": 5,
+    "nights": 4,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/freeport/photo-01.webp",
+        "alt": "Pool and lakeside grounds",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/freeport/photo-03.webp",
+        "alt": "Room with twin beds",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/freeport/photo-04.webp",
+        "alt": "Living room and kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/freeport/photo-01.webp",
+        "alt": "Pool and lakeside grounds",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/freeport/photo-02.webp",
+        "alt": "Aerial resort view",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Lake Havasu",
+    "price": 149,
+    "stay": "4 days · 3 nights · 4 guests · 2 adults, 2 children",
+    "image": "https://vacationdestinationfl.com/images/packages/dominican/photo-01.webp",
+    "detail": "details/legacy-17.html",
+    "variant": "",
+    "id": "intpkg-cabo-san-lucas-mx",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 10,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": 2,
+    "children": 2,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/dominican/photo-01.webp",
+        "alt": "Waterslide and resort grounds",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/dominican/photo-02.webp",
+        "alt": "Suite kitchenette",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/dominican/photo-03.webp",
+        "alt": "Suite living room",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/dominican/photo-01.webp",
+        "alt": "Waterslide and resort grounds",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/dominican/photo-04.webp",
+        "alt": "Outdoor pool",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Westgate Town Center Resort · 1-Bedroom Condo",
+    "price": 99,
+    "stay": "4 days · 3 nights · 1-Bedroom Condo",
+    "image": "https://vacationdestinationfl.com/images/packages/westgate-town-center.webp",
+    "detail": "details/legacy-18.html",
+    "variant": "1-Bedroom Condo",
+    "id": "pkg-westgate-town-center-1br",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 11,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/westgate-town-center.webp",
+        "alt": "Shipwreck Island waterpark at Westgate Town Center Resort",
+        "category": "display"
+      }
+    ]
+  },
+  {
+    "title": "Westgate Town Center Resort · 2-Bedroom Condo",
+    "price": 199,
+    "stay": "4 days · 3 nights · 2-Bedroom Condo",
+    "image": "https://vacationdestinationfl.com/images/packages/westgate-town-center.webp",
+    "detail": "details/legacy-18.html",
+    "variant": "2-Bedroom Condo",
+    "id": "pkg-westgate-town-center-2br",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 12,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/westgate-town-center.webp",
+        "alt": "Shipwreck Island waterpark at Westgate Town Center Resort",
+        "category": "display"
+      }
+    ]
+  },
+  {
+    "title": "Holiday Inn Kissimmee · 1-Bedroom Condo",
+    "price": 79,
+    "stay": "4 days · 3 nights · 1-Bedroom Condo",
+    "image": "https://vacationdestinationfl.com/images/packages/holiday/photo-01.webp",
+    "detail": "details/holiday.html",
+    "variant": "1-Bedroom Condo",
+    "id": "package-orlando-fl-the-club-at-holiday-inn-resort-by-kissimmee-park",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 13,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-01.webp",
+        "alt": "Pool and resort buildings",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-04.webp",
+        "alt": "Buffet dining",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-02.webp",
+        "alt": "Condo kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-03.webp",
+        "alt": "Double-bed studio",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-05.webp",
+        "alt": "King-bed studio",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-06.webp",
+        "alt": "Suite living room",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-07.webp",
+        "alt": "Bright living space",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-09.webp",
+        "alt": "Suite entrance and living room",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-01.webp",
+        "alt": "Pool and resort buildings",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-08.webp",
+        "alt": "Resort pool",
+        "category": "activities"
+      }
+    ]
+  },
+  {
+    "title": "Holiday Inn Kissimmee · 2-Bedroom Condo",
+    "price": 179,
+    "stay": "4 days · 3 nights · 2-Bedroom Condo",
+    "image": "https://vacationdestinationfl.com/images/packages/holiday/photo-01.webp",
+    "detail": "details/holiday.html",
+    "variant": "2-Bedroom Condo",
+    "id": "package-orlando-fl-the-club-at-holiday-inn-resort-by-kissimmee-park-2br",
+    "published": true,
+    "description": "",
+    "fees": 0,
+    "timezone": "America/New_York",
+    "sortOrder": 14,
+    "featured": false,
+    "days": 4,
+    "nights": 3,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-01.webp",
+        "alt": "Pool and resort buildings",
+        "category": "display"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-04.webp",
+        "alt": "Buffet dining",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-02.webp",
+        "alt": "Condo kitchen",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-03.webp",
+        "alt": "Double-bed studio",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-05.webp",
+        "alt": "King-bed studio",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-06.webp",
+        "alt": "Suite living room",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-07.webp",
+        "alt": "Bright living space",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-09.webp",
+        "alt": "Suite entrance and living room",
+        "category": "hotel"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-01.webp",
+        "alt": "Pool and resort buildings",
+        "category": "activities"
+      },
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/holiday/photo-08.webp",
+        "alt": "Resort pool",
+        "category": "activities"
+      }
+    ]
   },
   {
     "title": "Westgate Cocoa Beach Resort",
     "price": 99,
     "stay": "3 days · 2 nights · 2-bedroom condo",
-    "image": "",
+    "image": "https://vacationdestinationfl.com/images/packages/westgate-cocoa-beach.webp",
     "detail": "details/cocoa-beach.html",
     "variant": "",
     "id": "pkg-westgate-cocoa-beach",
     "published": true,
     "description": "",
     "fees": 0,
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "sortOrder": 15,
+    "featured": false,
+    "days": 3,
+    "nights": 2,
+    "rooms": null,
+    "adults": null,
+    "children": null,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/westgate-cocoa-beach.webp",
+        "alt": "Splash pad at Westgate Cocoa Beach Resort",
+        "category": "display"
+      }
+    ]
   },
   {
     "title": "Villa del Palmar Cancún",
     "price": 399,
     "stay": "5 days · 4 nights · 2 adults · 2 children under 11",
-    "image": "",
+    "image": "https://vacationdestinationfl.com/images/packages/villa-del-palmar-cancun.webp",
     "detail": "details/villa-del-palmar-cancun.html",
     "variant": "",
     "id": "pkg-villa-del-palmar-cancun",
     "published": true,
     "description": "",
     "fees": 0,
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "sortOrder": 16,
+    "featured": false,
+    "days": 5,
+    "nights": 4,
+    "rooms": null,
+    "adults": 2,
+    "children": 2,
+    "details": [],
+    "photos": [
+      {
+        "url": "https://vacationdestinationfl.com/images/packages/villa-del-palmar-cancun.webp",
+        "alt": "Villa del Palmar Cancún beachfront pools and palm trees",
+        "category": "display"
+      }
+    ]
   }
 ];
 export const importedPolicies = {
