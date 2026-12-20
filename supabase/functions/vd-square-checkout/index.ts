@@ -148,8 +148,10 @@ async function renew(client:any,id:string,key:string,cancel=false){
   if(a){o=await closeAttempt(client,o,a);if(o.status==="paid")return result(o)}
   if(cancel)return result(o,{status:"pending_link"});
   await checkLocation(client);
-  const {data:newAttempt,error}=await client.from("vd_square_checkout_attempts").insert({id:key,order_id:id}).select("*").single();
-  if(error||!newAttempt)fail(409,"This checkout attempt has already been used. Start a new checkout.");
+  const {error}=await client.rpc("vd_begin_square_attempt",{p_order:id,p_attempt:key});
+  if(error)fail(409,"Could not confirm the reservation balance. Check the reservation or contact reservations.");
+  const newAttempt=await attempt(client,id);
+  if(!newAttempt||newAttempt.id!==key)fail(503,"Could not prepare checkout.");
   a=await createLink(client,o,newAttempt);
   const {data:updated,error:saveError}=await client.from("vd_square_orders").update({status:"pending_payment",square_order_id:a.square_order_id,square_payment_link_id:a.square_link_id,payment_url:a.payment_url}).eq("id",id).neq("status","paid").select("*").maybeSingle();
   if(saveError)fail(503,"Could not save the checkout link. Retry the same attempt.");
