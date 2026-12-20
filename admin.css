@@ -372,3 +372,67 @@ dialog{width:min(800px,calc(100% - 24px));max-height:91dvh;overflow:auto}.dialog
 .auth-card .remember-email-row #forget-staff-email[hidden]{display:none!important}
 .auth-card .remember-email-row small{flex:1 1 150px;font-size:12px;line-height:1.35;color:var(--muted)}
 @media(max-width:600px){.auth-card .remember-email-row .btn{min-height:44px}.auth-card .remember-email-row small{flex-basis:100%}}
+
+/* Phone and tablet polish: keep controls reachable without changing desktop. */
+@media screen and (max-width:900px){
+ .main{padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 12px)}
+ .content{padding-inline:max(var(--mobile-edge),env(safe-area-inset-left,0px)) max(var(--mobile-edge),env(safe-area-inset-right,0px));min-width:0}
+ .content > .tabs{position:sticky;top:calc(62px + env(safe-area-inset-top,0px));z-index:8;background:var(--bg);padding-top:4px;box-shadow:0 4px 8px #0738440a}
+ .topbar .account-dropdown{max-height:calc(100dvh - 80px - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}
+ .content .panel-head>.actions{min-width:0;flex-wrap:wrap}
+ .table-wrap td:first-child .link{min-height:44px}
+ .table-wrap td .row,.table-wrap td .actions{gap:6px;flex-wrap:wrap}
+ .table-wrap td .btn{max-width:100%}
+ .table-wrap td[colspan]{grid-column:1/-1}
+ .featured-item{flex-direction:column;min-width:0;background:var(--white);border:1px solid #dfe7df;border-radius:10px;overflow:hidden}
+ .featured-item>.featured-card{height:auto;flex:1;border:0;border-radius:0}
+ .featured-reorder-tools{position:static;pointer-events:auto;display:flex;justify-content:space-between;padding:4px;gap:4px;border-top:1px solid #edf0ea}
+ .featured-move-buttons{gap:4px}
+ .featured-reorder-tools button{width:44px;height:44px;min-width:44px;min-height:44px;box-shadow:none}
+ .featured-reorder-tools button .ui-icon{width:19px;height:19px}
+ .destination[draggable=true]{grid-template-columns:44px 58px minmax(0,1fr);gap:8px}
+ .destination[draggable=true] .photo{width:58px}
+ .destination[draggable=true] .reorder-grip{min-width:44px}
+ .email-preview-scroll{max-height:60vh;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 4px 4px 0}
+ .email-preview-scroll .letter{overflow-wrap:anywhere}
+ .email-preview-scroll img,.email-preview-scroll table{max-width:100%}
+ .email-preview-scroll table{overflow-wrap:anywhere}
+ dialog .dialog-content{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+ dialog .dialog-actions{padding-inline:max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px))}
+ .detail-chip .btn{min-width:44px;min-height:44px;width:44px;height:44px}
+ .formgrid input,.formgrid select,.formgrid textarea{width:100%;max-width:100%;min-width:0}
+ .account-dropdown-heading strong,.titlebar h1{overflow-wrap:anywhere}
+ .task .switch{flex-shrink:0}
+}
+@media screen and (max-width:460px){
+ .panel-head>.actions{flex:1 1 100%}
+ .featured-panel .panel-head>.actions .btn{flex:1 1 auto}
+ .gallery-fields .gallery-tools{flex-wrap:wrap}
+ .dialog-actions .btn{min-width:0}
+ .email-layout .letter-content{padding-inline:12px}
+}
+@media screen and (max-width:375px){
+ .featured-grid{grid-template-columns:minmax(0,1fr)}
+ .featured-card .photo{height:128px}
+ .featured-info{font-size:14px}
+ .stats .stat{padding:10px}
+ .package-actions{grid-template-columns:44px 44px 44px minmax(0,1fr);gap:3px}
+ .package-actions .btn:last-child{font-size:12px;padding:6px}
+ .table-wrap tbody tr{padding:11px;gap:10px 7px}
+ .table-wrap td .btn{font-size:12px}
+}
+@media screen and (min-width:600px) and (max-width:900px) and (min-height:650px){
+ .content{max-width:850px}
+ .email-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+ .email-preview-scroll{max-height:65dvh}
+}
+@media screen and (max-width:900px) and (max-height:520px){
+ :root{--mobile-nav-height:54px}
+ .mobile-nav{padding-top:3px;min-height:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px))}
+ .mobile-nav-item{min-height:44px;flex-direction:row;gap:4px}
+ .mobile-nav-item .ui-icon{width:19px;height:19px}
+ .auth-wrap{justify-content:flex-start}
+ .email-preview-scroll{max-height:65dvh}
+ dialog>.panel-head{padding-block:8px}
+ dialog .dialog-content{padding-block:10px}
+}
