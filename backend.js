@@ -1,6 +1,7 @@
 import {config} from './config.js?v=20261219-live-1';
 import {demoData,seed} from './data.js?v=20261219-live-1';
 import {normalizePackages} from './packages.js?v=20261219-live-1';
+import {preparePackagePhoto,blobAsDataURL} from './photo-media.js?v=20261220-mobile-photos';
 const configured=Boolean(config.supabaseUrl && config.supabasePublishableKey);
 export const isDemo=false;
 let db=null, records=null;
@@ -58,12 +59,15 @@ export async function reorderPackages(ids){
  const {error}=await db.rpc('vd_reorder_packages',{p_ids:ids});if(error)throw Error(error.message);
 }
 export async function uploadPackagePhoto(file){
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Choose a JPG, PNG or WebP image under 5 MB.');
- if(isDemo){
-  const bitmap=await createImageBitmap(file);const resize=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*resize));c.height=Math.max(1,Math.round(bitmap.height*resize));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();return c.toDataURL('image/jpeg',.76);
- }
- const path='packages/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]);const {error}=await db.storage.from('vd-package-media').upload(path,file,{contentType:file.type});if(error)throw Error(error.message);
- return db.storage.from('vd-package-media').getPublicUrl(path).data.publicUrl;
+ const image=await preparePackagePhoto(file);
+ if(isDemo)return blobAsDataURL(image);
+ if(!db)throw Error('Sign in again before uploading photos.');
+ const path='packages/'+crypto.randomUUID()+'.jpg';
+ const {error}=await db.storage.from('vd-package-media').upload(path,image,{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
+ if(error)throw Error(/row.level security|unauthorized|permission|403/i.test(error.message)?'Upload requires owner or manager access and completed MFA. Sign in again if needed.':error.message);
+ const url=db.storage.from('vd-package-media').getPublicUrl(path).data.publicUrl;
+ if(!url)throw Error('Storage did not return a photo URL.');
+ return url;
 }
 
 // Import the existing website's catalog, policies, templates and rules without sample guests.

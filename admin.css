@@ -436,3 +436,48 @@ dialog{width:min(800px,calc(100% - 24px));max-height:91dvh;overflow:auto}.dialog
  dialog>.panel-head{padding-block:8px}
  dialog .dialog-content{padding-block:10px}
 }
+
+/* Use ordinary replaced-image layout rather than grid or absolute positioning.
+   Eager previews are intentional: iOS WebViews can defer images inside dialogs. */
+img.photo,img.gallery-image{display:block;object-fit:cover;object-position:center;background:#eaf2ed;max-width:100%}
+.featured-card img.photo{flex:0 0 auto;width:100%;height:95px}
+.gallery-thumb{position:relative;min-width:0;background:#eaf2ed}
+.gallery-thumb img.gallery-image{position:static;inset:auto;width:100%;height:auto;aspect-ratio:16/10;min-height:0}
+.photo-placeholder{display:grid;place-items:center;align-content:center;gap:4px;text-align:center}
+.photo-placeholder span{font-size:10px;line-height:1.2;overflow-wrap:anywhere;max-width:100%;padding:0 4px}
+.photo-device-upload{display:grid;justify-items:stretch;align-items:start;text-align:left;cursor:default;gap:9px;padding:15px;min-width:0}
+.photo-upload-title{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--teal);font-weight:850}
+.photo-upload-hint{display:block;color:var(--muted);font-size:13px;line-height:1.4;font-weight:600}
+.photo-device-upload input[type=file]{display:block;width:100%;min-width:0;max-width:100%;padding:6px;font-size:16px;min-height:48px;cursor:pointer;background:var(--white)}
+.photo-device-upload input::file-selector-button,.photo-device-upload input::-webkit-file-upload-button{font:800 14px/1.3 "Nunito Sans",Arial,sans-serif;background:var(--teal);color:#fff;border:0;border-radius:7px;min-height:40px;padding:8px 12px;margin-right:7px;cursor:pointer}
+.photo-upload-status{background:#e9f5f0;color:var(--teal);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;line-height:1.5;font-weight:700;margin-bottom:10px}
+.photo-upload-status.bad{background:#fff0ee;color:var(--danger)}
+.photo-upload-status[hidden]{display:none}
+.photo-url-add{margin:0 0 12px;border:1px solid #dce6de;padding:10px 12px;border-radius:9px}
+.photo-url-add summary{cursor:pointer;font-weight:750;color:var(--teal);min-height:26px;line-height:1.6}
+.photo-url-add .inline-add{margin-bottom:0}
+@media screen and (max-width:900px){
+ .featured-card img.photo{height:auto;aspect-ratio:16/10;min-height:94px}
+ .featured-item>.featured-card{min-width:0;overflow:hidden}
+ .destination[draggable=true]{grid-template-columns:44px 74px minmax(0,1fr)}
+ .destination[draggable=true] img.photo{width:74px;height:72px;min-width:0}
+ .destination img.photo{width:76px;height:72px}
+ .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .gallery-card{display:flex;flex-direction:column;min-width:0}
+ .gallery-thumb{width:100%;min-height:0;aspect-ratio:16/10}
+ .gallery-thumb img.gallery-image,.gallery-thumb .photo-placeholder{position:static;width:100%;height:100%;min-height:0;aspect-ratio:16/10}
+ .gallery-fields{padding:12px;min-width:0}
+ .gallery-fields input,.gallery-fields select{width:100%;min-width:0}
+ .photo-device-upload{padding:12px}
+ .photo-url-add summary{min-height:44px;display:list-item}
+}
+@media screen and (max-width:600px){
+ .gallery-grid{grid-template-columns:minmax(0,1fr)}
+ .gallery-thumb{aspect-ratio:16/10}
+ .photo-device-upload input[type=file]{min-height:50px}
+}
+@media screen and (max-width:375px){
+ .destination[draggable=true]{grid-template-columns:44px 64px minmax(0,1fr)}
+ .destination[draggable=true] img.photo{width:64px;height:66px}
+ .featured-card img.photo{aspect-ratio:16/9;height:auto}
+}

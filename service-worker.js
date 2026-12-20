@@ -28,8 +28,10 @@ self.addEventListener('fetch', event => {
     )));
     return;
   }
+  // Let the browser handle images directly, including Safari's installed-app image pipeline.
+  if (request.destination === 'image' || /\.(?:png|jpe?g|webp|avif|svg|ico)$/i.test(url.pathname)) return;
   // Assets use a deployment-specific URL, avoiding stale browser/CDN copies after a revision.
   // No CacheStorage is used; the application never saves private responses for offline use.
   url.searchParams.set('__vd_build', BUILD);
-  event.respondWith(fetch(new Request(url.href, request), {cache:'no-store'}));
+  event.respondWith(fetch(new Request(url.href, request), {cache:'no-store'}).catch(() => fetch(request, {cache:'no-store'})));
 });
