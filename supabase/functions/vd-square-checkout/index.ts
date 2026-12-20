@@ -223,7 +223,7 @@ async function webhook(client:any,req:Request,raw:string){
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")||"";
  try{
-  if(req.method==="OPTIONS"&&ORIGINS.has(origin))return reply(204,null,origin);
+  if(req.method==="OPTIONS"){if(ORIGINS.has(origin))return reply(204,null,origin);return reply(403,{ok:false,error:"Open the secure HTTPS website."},origin);}
   if(req.method!=="POST")fail(405,"Method not allowed.");
   if(!URL0||!SERVICE||!["production","sandbox"].includes(ENV))fail(503,"Payment service is not configured.");
   if(!req.headers.get("x-square-hmacsha256-signature")&&!ORIGINS.has(origin))fail(403,"Origin not allowed.");
@@ -245,10 +245,30 @@ Deno.serve(async(req:Request)=>{
    }
    const {data:rec,error}=await client.from("vd_admin_records").select("body").eq("kind","reservation").eq("record_id",rid).maybeSingle();
    if(error||!rec)fail(404,"Reservation not found.");
+   if(b.action==="admin_cancel"){
+    // Resolve the trusted database relationships, not a client-provided order id.
+    const ids=new Set<string>();
+    const {data:staffOrders,error:staffError}=await client.from("vd_square_orders").select("id").eq("admin_reservation_id",rid);
+    if(staffError)fail(503,"Could not verify reservation payment links.");
+    for(const linked of staffOrders||[])ids.add(linked.id);
+    if(uuid(rid)){
+     const {data:webRequest,error:webError}=await client.from("vd_checkout_requests").select("payment_order_id").eq("id",rid).maybeSingle();
+     if(webError)fail(503,"Could not verify reservation checkout.");
+     if(webRequest?.payment_order_id)ids.add(webRequest.payment_order_id);
+    }
+    if(!ids.size)return reply(200,{ok:true,status:"no_order"},origin);
+    let paid=false;
+    for(const id of ids){
+     const closed=await renew(client,id,crypto.randomUUID(),true);
+     if(closed.status==="paid")paid=true;
+     else if(closed.status!=="pending_link")fail(409,"An unpaid checkout is still open. Verify its status before cancelling.");
+    }
+    return reply(200,{ok:true,status:paid?"paid":"pending_link"},origin);
+   }
    let oid=rec.body?.paymentOrderId;
    if(!oid){const {data:o,error:oe}=await client.from("vd_square_orders").select("id").eq("admin_reservation_id",rid).order("created_at",{ascending:false}).limit(1).maybeSingle();if(oe)fail(503,"Could not check reservation payment.");oid=o?.id}
    if(!oid)return reply(200,{ok:true,status:"no_order"},origin);
-   return reply(200,b.action==="admin_cancel"?await renew(client,oid,crypto.randomUUID(),true):await status(client,await readOrder(client,oid)),origin);
+   return reply(200,await status(client,await readOrder(client,oid)),origin);
   }
   if(origin===ADMIN)fail(403,"Use the staff payment action.");
   if(b.action==="create"){
