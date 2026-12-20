@@ -72,13 +72,13 @@ function guest(b:any){
   children:ch.map((a:any)=>{const age=integer(a?.age,0,17);if(age===null)fail(422,"Child traveler ages must be whole numbers from 0 to 17.");return {name:name(a?.name,160,false),age}})
  };
  const email=emailValue(text(b.email,150,true));
- const phoneRaw=text(b.phone,32,true)!,digits=digitsOnly(phoneRaw);
- if(!/^\+?[0-9() .-]+$/.test(phoneRaw)||states.length&&(digits.length!==10&&!(digits.length===11&&digits.startsWith("1"))||phoneRaw.startsWith("+")&&!phoneRaw.startsWith("+1"))||!states.length&&(digits.length<8||digits.length>15))fail(422,"Enter a valid complete phone number.");
- const phone=formatPhone(phoneRaw,country);
+ const phoneRaw=text(b.phone,32,true)!;
+ if(!validPhone(phoneRaw,country))fail(422,"Enter a complete phone number with up to 15 digits, including the country code.");
+ const phone=formatPhone(phoneRaw,country,true);
  if(!validEmail(email)||!validPhone(phone,country))fail(422,"Enter a valid email and phone number.");
  const postalRaw=text(b.postal_code,20,true)!;
  const postal=postalValue(postalRaw,country);
- if(country==="United States"&&!/^\d{5}$/.test(postalRaw)||country==="Canada"&&!/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(postalRaw)||country==="Other"&&!/^[A-Za-z0-9][A-Za-z0-9 -]{0,19}$/.test(postalRaw)||!validPostal(postal,country))fail(422,"Enter a valid ZIP or postal code.");
+ if(country==="United States"&&!/^\d{5}(?:-?\d{4})?$/.test(postalRaw)||country==="Canada"&&!/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(postalRaw)||country==="Other"&&!/^[A-Za-z0-9][A-Za-z0-9 -]{0,19}$/.test(postalRaw)||!validPostal(postal,country))fail(422,"Enter a valid ZIP or postal code.");
  const flexible=b.dates_undecided===true;
  const ci=flexible?null:date(b.check_in),co=flexible?null:date(b.check_out);
  let n=flexible||b.total_nights==null||b.total_nights===""?null:integer(b.total_nights,1,365);

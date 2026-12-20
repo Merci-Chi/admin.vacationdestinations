@@ -19,28 +19,35 @@ export function integer(value,min,max){
  if(typeof value!=="number"&&(typeof value!=="string"||!/^\d+$/.test(value)))return null;
  const n=Number(value);return Number.isSafeInteger(n)&&n>=min&&n<=max?n:null;
 }
-export function formatPhone(value,country){
- const raw=String(value??"").trim();let d=digitsOnly(raw);
- if(country==="United States"||country==="Canada"){
-  if(raw.startsWith("+1")||(d.length===11&&d.startsWith("1")))d=d.slice(1);
-  d=d.slice(0,10);
-  if(!d)return "";
-  return "+1("+d.slice(0,3)+(d.length>3?")"+d.slice(3,6):"")+(d.length>6?"-"+d.slice(6):"");
+// The displayed prefix grows as more than ten digits are entered.
+// Keep at most 15 digits; punctuation never consumes the digit allowance.
+export function formatPhone(value,country,finish=false){
+ const raw=String(value??"").trim(),explicit=raw.startsWith("+");
+ let digits=digitsOnly(raw).slice(0,15);
+ if(!digits)return explicit&&!finish?"+":"";
+ if(finish&&!explicit&&digits.length===10&&(country==="United States"||country==="Canada"))digits="1"+digits;
+ if(digits.length>10){
+  const national=digits.slice(-10),prefix=digits.slice(0,-10);
+  return "+"+prefix+"("+national.slice(0,3)+")-"+national.slice(3,6)+"-"+national.slice(6);
  }
- return d?"+"+d.slice(0,15):"";
+ if(explicit||!(country==="United States"||country==="Canada"))return "+"+digits;
+ return "("+digits.slice(0,3)+(digits.length>3?")-"+digits.slice(3,6):"")+(digits.length>6?"-"+digits.slice(6):"");
 }
 export function validPhone(value,country){
- if(country==="United States"||country==="Canada")return /^\+1\(\d{3}\)\d{3}-\d{4}$/.test(value);
- return /^\+[1-9]\d{7,14}$/.test(value);
+ const raw=String(value??"").trim();
+ if(!/^\+?[0-9() .-]+$/.test(raw))return false;
+ const digits=digitsOnly(raw);
+ if(raw.startsWith("+"))return /^[1-9]\d{7,14}$/.test(digits);
+ return (country==="United States"||country==="Canada")&&/^\d{10}$/.test(digits);
 }
 export function postalValue(value,country){
  const raw=String(value??"").toUpperCase();
- if(country==="United States")return digitsOnly(raw).slice(0,5);
+ if(country==="United States"){const d=digitsOnly(raw).slice(0,9);return d.length>5?d.slice(0,5)+"-"+d.slice(5):d;}
  if(country==="Canada"){const s=raw.replace(/[^A-Z0-9]/g,"").slice(0,6);return s.length>3?s.slice(0,3)+" "+s.slice(3):s;}
  return raw.replace(/[^A-Z0-9 -]/g,"").slice(0,20);
 }
 export function validPostal(value,country){
- if(country==="United States")return /^\d{5}$/.test(value);
+ if(country==="United States")return /^\d{5}(?:-\d{4})?$/.test(value);
  if(country==="Canada")return /^[A-Z]\d[A-Z] \d[A-Z]\d$/.test(value);
  return /^[A-Z0-9][A-Z0-9 -]{0,19}$/.test(value);
 }
