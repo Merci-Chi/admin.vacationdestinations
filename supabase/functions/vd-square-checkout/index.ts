@@ -1,9 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2.89.0";
+import {statesFor,cleanSpace,formatWords,formatNotes,validName,emailValue,validEmail,integer,formatPhone,validPhone,postalValue,validPostal,validDate,ageFromDob,digitsOnly} from "./guest-format.js";
 
 const URL0=Deno.env.get("SUPABASE_URL")||"", SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
 const env=(name:string)=>Deno.env.get("VACATION_DESTINATIONS_FL_"+name)||"";
 const TOKEN=env("SQUARE_ACCESS_TOKEN"), LOCATION=env("SQUARE_LOCATION_ID"), MERCHANT=env("SQUARE_MERCHANT_ID");
-const ENV=env("SQUARE_ENVIRONMENT")||"production", SALT=env("RATE_LIMIT_SALT");
+const ENV=env("SQUARE_ENVIRONMENT")||"production";
 const API=ENV==="sandbox"?"https://connect.squareupsandbox.com":"https://connect.squareup.com";
 const WEBSITE="https://vacationdestinationfl.com", ADMIN="https://admin.vacationdestinationfl.com";
 const ORIGINS=new Set([WEBSITE,"https://www.vacationdestinationfl.com",ADMIN]);
@@ -17,8 +18,17 @@ function reply(status:number, data:unknown,origin:string){
  return new Response(status===204?null:JSON.stringify(data),{status,headers});
 }
 const db=()=>createClient(URL0,SERVICE,{auth:{persistSession:false,autoRefreshToken:false}});
+let checkoutKeyPromise:Promise<CryptoKey>|null=null;
+async function checkoutHashKey(){
+ if(!checkoutKeyPromise)checkoutKeyPromise=(async()=>{
+  const {data,error}=await db().rpc("vd_get_square_checkout_salt");
+  if(error||typeof data!=="string"||!/^[0-9a-f]{64}$/.test(data))fail(503,"Checkout security configuration is temporarily unavailable.");
+  return crypto.subtle.importKey("raw",encoder.encode(data),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ })();
+ try{return await checkoutKeyPromise}catch(e){checkoutKeyPromise=null;throw e}
+}
 async function hash(value:string){
- const key=await crypto.subtle.importKey("raw",encoder.encode(SALT),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const key=await checkoutHashKey();
  const raw=await crypto.subtle.sign("HMAC",key,encoder.encode(value));
  return Array.from(new Uint8Array(raw)).map(x=>x.toString(16).padStart(2,"0")).join("");
 }
@@ -47,16 +57,36 @@ function text(v:unknown,max:number,required=false):string|null{
  return (v as string).trim()||null;
 }
 function guest(b:any){
- const adults=Number(b.adults),children=Number(b.children),ad=b.travelers?.adults,ch=b.travelers?.children;
- if(!Number.isInteger(adults)||adults<1||adults>6||!Number.isInteger(children)||children<0||children>6||!Array.isArray(ad)||ad.length!==adults||!Array.isArray(ch)||ch.length!==children||b.terms_accepted!==true)fail(422,"Review traveler information and accept the package terms.");
- const date=(v:unknown)=>{if(v==null||v==="")return null;if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)||isNaN(Date.parse(v+"T00:00:00Z"))||new Date(v+"T00:00:00Z").toISOString().slice(0,10)!==v)fail(422,"Review travel dates.");return v as string};
- const travelers={adults:ad.map((a:any)=>{const dob=date(a?.date_of_birth),age=Number(a?.age);if(!dob||!Number.isInteger(age)||age<18||age>120)fail(422,"Review adult travelers.");return {name:text(a?.name,160,true),date_of_birth:dob,age}}),children:ch.map((a:any)=>{const age=Number(a?.age);if(!Number.isInteger(age)||age<0||age>17)fail(422,"Review child travelers.");return {name:text(a?.name,160),age}})};
- const email=text(b.email,254,true)!.toLowerCase(),phone=text(b.phone,32,true)!;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.replace(/\D/g,"").length<7)fail(422,"Check the contact email and phone number.");
- const ci=date(b.check_in),co=date(b.check_out),n=b.total_nights==null?null:Number(b.total_nights);
- if(ci&&co&&co<=ci||n!==null&&(!Number.isInteger(n)||n<1||n>365))fail(422,"Review travel dates.");
+ const adults=integer(b.adults,1,6),children=integer(b.children,0,6),ad=b.travelers?.adults,ch=b.travelers?.children;
+ if(adults===null||children===null||!Array.isArray(ad)||ad.length!==adults||!Array.isArray(ch)||ch.length!==children||b.terms_accepted!==true)fail(422,"Review traveler information and accept the package terms.");
+ const country=text(b.country,80,true)!;
+ if(!["United States","Canada","Other"].includes(country))fail(422,"Select a valid country or region.");
+ const stateRaw=text(b.state,80,true)!;
+ const states=statesFor(country);
+ const state=states.length?states.find(s=>s.toLowerCase()===stateRaw.toLowerCase()):formatWords(stateRaw);
+ if(!state)fail(422,"Choose a valid state or province.");
+ const name=(v:unknown,max:number,required=true)=>{const n=text(v,max,required);if(n!==null&&!validName(n))fail(422,"Use letters, spaces, apostrophes or hyphens for guest names.");return n===null?null:formatWords(n)};
+ const date=(v:unknown)=>{if(v==null||v==="")return null;if(!validDate(v))fail(422,"Review the travel dates.");return v as string};
+ const travelers={
+  adults:ad.map((a:any)=>{const dob=date(a?.date_of_birth),age=ageFromDob(dob);if(!dob||age===null||age<18||age>120)fail(422,"Adult travelers must be ages 18 to 120.");return {name:name(a?.name,160),date_of_birth:dob,age}}),
+  children:ch.map((a:any)=>{const age=integer(a?.age,0,17);if(age===null)fail(422,"Child traveler ages must be whole numbers from 0 to 17.");return {name:name(a?.name,160,false),age}})
+ };
+ const email=emailValue(text(b.email,150,true));
+ const phoneRaw=text(b.phone,32,true)!,digits=digitsOnly(phoneRaw);
+ if(!/^\+?[0-9() .-]+$/.test(phoneRaw)||states.length&&(digits.length!==10&&!(digits.length===11&&digits.startsWith("1"))||phoneRaw.startsWith("+")&&!phoneRaw.startsWith("+1"))||!states.length&&(digits.length<8||digits.length>15))fail(422,"Enter a valid complete phone number.");
+ const phone=formatPhone(phoneRaw,country);
+ if(!validEmail(email)||!validPhone(phone,country))fail(422,"Enter a valid email and phone number.");
+ const postalRaw=text(b.postal_code,20,true)!;
+ const postal=postalValue(postalRaw,country);
+ if(country==="United States"&&!/^\d{5}$/.test(postalRaw)||country==="Canada"&&!/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(postalRaw)||country==="Other"&&!/^[A-Za-z0-9][A-Za-z0-9 -]{0,19}$/.test(postalRaw)||!validPostal(postal,country))fail(422,"Enter a valid ZIP or postal code.");
+ const flexible=b.dates_undecided===true;
+ const ci=flexible?null:date(b.check_in),co=flexible?null:date(b.check_out);
+ let n=flexible||b.total_nights==null||b.total_nights===""?null:integer(b.total_nights,1,365);
+ if(!flexible&&b.total_nights!=null&&b.total_nights!==""&&n===null)fail(422,"Enter a whole number of nights from 1 to 365.");
+ if(ci&&co){const nights=(Date.parse(co+"T00:00:00Z")-Date.parse(ci+"T00:00:00Z"))/86400000;if(nights<1||nights>365)fail(422,"Check-out must be after check-in, within 365 nights.");n=nights}
  const card=text(b.major_credit_card,25);if(card&&!["yes","no","prefer_not_to_say"].includes(card))fail(422,"Review guest information.");
- return {first_name:text(b.first_name,80,true),last_name:text(b.last_name,80,true),email,phone,adults,children,country:text(b.country,80,true),street_address:text(b.street_address,160,true),apartment:text(b.apartment,100),city:text(b.city,80,true),state:text(b.state,80,true),postal_code:text(b.postal_code,20,true),check_in:ci,check_out:co,total_nights:n,dates_undecided:b.dates_undecided===true,travelers,marital_status:text(b.marital_status,50),annual_income:text(b.annual_income,80),major_credit_card:card,preferred_dates:text(b.preferred_dates,100),notes:text(b.notes,500)};
+ const apartment=text(b.apartment,100),notes=text(b.notes,500);
+ return {first_name:name(b.first_name,80),last_name:name(b.last_name,80),email,phone,adults,children,country,street_address:formatWords(text(b.street_address,160,true)),apartment:apartment?cleanSpace(apartment).toUpperCase():null,city:formatWords(text(b.city,80,true)),state,postal_code:postal,check_in:ci,check_out:co,total_nights:n,dates_undecided:flexible,travelers,marital_status:text(b.marital_status,50),annual_income:text(b.annual_income,80),major_credit_card:card,preferred_dates:flexible?"Undecided":[ci,co].filter(Boolean).join(" to ")||"Undecided",notes:notes?formatNotes(notes):null};
 }
 async function readOrder(client:any,id:string){
  const {data,error}=await client.from("vd_square_orders").select("*").eq("id",id).maybeSingle();
@@ -195,7 +225,7 @@ Deno.serve(async(req:Request)=>{
  try{
   if(req.method==="OPTIONS"&&ORIGINS.has(origin))return reply(204,null,origin);
   if(req.method!=="POST")fail(405,"Method not allowed.");
-  if(!URL0||!SERVICE||!SALT||!["production","sandbox"].includes(ENV))fail(503,"Payment service is not configured.");
+  if(!URL0||!SERVICE||!["production","sandbox"].includes(ENV))fail(503,"Payment service is not configured.");
   if(!req.headers.get("x-square-hmacsha256-signature")&&!ORIGINS.has(origin))fail(403,"Origin not allowed.");
   const raw=await req.text();if(encoder.encode(raw).length>30000)fail(413,"Request too large.");
   const client=db();
@@ -224,8 +254,9 @@ Deno.serve(async(req:Request)=>{
   if(b.action==="create"){
    if(b.website)fail(400,"Invalid request.");
    if(!uuid(b.checkout_key)||!Array.isArray(b.package_slugs)||b.package_slugs.length<1||b.package_slugs.length>17||b.package_slugs.some((s:any)=>typeof s!=="string"||!/^[a-z0-9_-]{2,100}$/.test(s))||new Set(b.package_slugs).size!==b.package_slugs.length||!Number.isSafeInteger(b.expected_amount_cents)||b.expected_amount_cents<=0)fail(422,"Review your cart.");
+   const g=guest(b);
    await checkLocation(client);
-   const g=guest(b),slugs=[...b.package_slugs].sort(),key=await hash("checkout:"+b.checkout_key),fingerprint=await hash(JSON.stringify({slugs,amount:b.expected_amount_cents,g})),visitor=await hash("ip:"+((req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim())+":"+new Date().toISOString().slice(0,10));
+   const slugs=[...b.package_slugs].sort(),key=await hash("checkout:"+b.checkout_key),fingerprint=await hash(JSON.stringify({slugs,amount:b.expected_amount_cents,g})),visitor=await hash("ip:"+((req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim())+":"+new Date().toISOString().slice(0,10));
    const {data:id,error}=await client.rpc("vd_create_web_square_order",{p_key:key,p_fingerprint:fingerprint,p_visitor:visitor,p_expected:b.expected_amount_cents,p_slugs:slugs,p_guest:g,p_environment:ENV});
    if(error||!id)fail(409,"Could not prepare checkout. Check current package prices or try again shortly.");
    return reply(200,result(await readOrder(client,id)),origin);
