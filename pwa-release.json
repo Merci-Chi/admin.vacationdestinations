@@ -1,0 +1,6 @@
+---
+layout: null
+---
+{% assign vd_fallback_revision = site.time | date: "%s" %}
+{% capture vd_revision %}{{ site.github.build_revision | default: vd_fallback_revision | strip }}{% endcapture %}
+{"revision":{{ vd_revision | jsonify }},"builtAt":{{ site.time | date: "%s" }}}
