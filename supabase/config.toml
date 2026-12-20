@@ -4,3 +4,7 @@ verify_jwt = false
 [functions.vd-account-profile]
 # Validates Supabase JWT and MFA in the function.
 verify_jwt = false
+
+[functions.vd-square-checkout]
+# Guest checkout and signed webhooks; admin actions validate staff JWT and MFA.
+verify_jwt = false
