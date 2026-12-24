@@ -145,6 +145,20 @@ async function validPaymentLink(db: any, job: any) {
   return links.every((link: string) => valid.has(link));
 }
 
+// Cron uses a short-lived, action-bound signature, never a reusable key in pg_net.
+async function signedCronAction(req: Request, secret: string): Promise<string | null> {
+  const ts = req.headers.get("x-vd-cron-timestamp") || "";
+  const action = req.headers.get("x-vd-cron-action") || "";
+  const sig = req.headers.get("x-vd-cron-signature") || "";
+  if (secret.length < 32 || !/^\d{10}$/.test(ts) || !["process", "health"].includes(action) || !/^[0-9a-f]{64}$/.test(sig)) return null;
+  const age = Math.floor(Date.now() / 1000) - Number(ts);
+  if (age < -15 || age > 120) return null;
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), {name:"HMAC",hash:"SHA-256"}, false, ["verify"]);
+  const bytes = Uint8Array.from(sig.match(/.{2}/g)!, h => parseInt(h, 16));
+  return await crypto.subtle.verify("HMAC", key, bytes, encoder.encode("vd-email-worker:" + action + ":" + ts)) ? action : null;
+}
+
 Deno.serve(async req => {
   if (req.method !== "POST") {
     return Response.json(
@@ -154,11 +168,9 @@ Deno.serve(async req => {
   }
 
   const secret = env("VD_WORKER_SECRET");
-
-  if (
-    secret.length < 32 ||
-    req.headers.get("x-vd-worker-secret") !== secret
-  ) {
+  const legacyAuthorized = secret.length >= 32 && req.headers.get("x-vd-worker-secret") === secret;
+  const cronAction = legacyAuthorized ? null : await signedCronAction(req, secret);
+  if (!legacyAuthorized && !cronAction) {
     return Response.json(
       { error: "Unauthorized" },
       { status: 401 }
@@ -220,7 +232,10 @@ Deno.serve(async req => {
 
     await health("connected");
 
-    const input = await req.json().catch(() => ({}));
+    const input = await req.json().catch(() => null);
+    if (!input || (cronAction && input.action !== cronAction)) {
+      return Response.json({ok:false,error:"Invalid signed request"}, {status:400});
+    }
 
     if (input.action === "health") {
       return Response.json({
