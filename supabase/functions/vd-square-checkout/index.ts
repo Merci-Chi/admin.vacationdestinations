@@ -291,14 +291,18 @@ Deno.serve(async(req:Request)=>{
    return reply(200,await status(client,await readOrder(client,oid)),origin);
   }
   if(origin===ADMIN)fail(403,"Use the staff payment action.");
-  if(b.action==="create"){
+  if(b.action==="create"||b.action==="start"){
    if(b.website)fail(400,"Invalid request.");
+   if(b.action==="start"&&!uuid(b.attempt_key))fail(400,"Invalid checkout attempt.");
    if(!uuid(b.checkout_key)||!Array.isArray(b.package_slugs)||b.package_slugs.length<1||b.package_slugs.length>17||b.package_slugs.some((s:any)=>typeof s!=="string"||!/^[a-z0-9_-]{2,100}$/.test(s))||new Set(b.package_slugs).size!==b.package_slugs.length||!Number.isSafeInteger(b.expected_amount_cents)||b.expected_amount_cents<=0)fail(422,"Review your cart.");
    const g=guest(b);
    await checkLocation(client);
    const slugs=[...b.package_slugs].sort(),key=await hash("checkout:"+b.checkout_key),fingerprint=await hash(JSON.stringify({slugs,amount:b.expected_amount_cents,g})),visitor=await hash("ip:"+((req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim())+":"+new Date().toISOString().slice(0,10));
    const {data:id,error}=await client.rpc("vd_create_web_square_order",{p_key:key,p_fingerprint:fingerprint,p_visitor:visitor,p_expected:b.expected_amount_cents,p_slugs:slugs,p_guest:g,p_environment:ENV});
    if(error||!id)fail(409,"Could not prepare checkout. Check current package prices or try again shortly.");
+   // One click: create the server-priced reservation and immediately open its
+   // Square checkout in the same request. A lost response keeps both keys.
+   if(b.action==="start")return reply(200,await renew(client,id,b.attempt_key),origin);
    return reply(200,result(await readOrder(client,id)),origin);
   }
   if(!uuid(b.order_id))fail(400,"Order reference required.");
