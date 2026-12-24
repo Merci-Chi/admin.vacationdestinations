@@ -14,6 +14,7 @@ function wall(instant,zone) {
   return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;
 }
 export const localDate = (instant,zone) => wall(instant,validTimeZone(zone)).slice(0,10);
+export const localTime = (instant,zone) => wall(instant,validTimeZone(zone)).slice(11,16);
 export function scheduleInstant(date,time,zone,now=Date.now()) {
   zone = validTimeZone(zone);
   const input = String(date)+'T'+String(time);
@@ -37,4 +38,18 @@ export function scheduleInstant(date,time,zone,now=Date.now()) {
 export function formatEmailTime(value,zone) {
   if (!value || !Number.isFinite(Date.parse(value))) return '—';
   return new Intl.DateTimeFormat('en-US',{timeZone:validTimeZone(zone),year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(value));
+}
+
+export function canManageEmail(email) {
+ return !!email && String(email.status).toLowerCase()==='queued' && email.attempts===0 && !email.providerId && !email.leaseUntil;
+}
+// Only the prose is editable when a generated Square payment block is present.
+export function splitScheduledBody(value) {
+ const body=String(value||'');
+ const marker='\n\nSecure payment\n', i=body.indexOf(marker);
+ if(body.startsWith('Secure payment\n'))return {message:'',paymentBlock:body};
+ return i<0?{message:body,paymentBlock:''}:{message:body.slice(0,i),paymentBlock:body.slice(i+2)};
+}
+export function joinScheduledBody(message,block) {
+ return block?(message?message+'\n\n':'')+block:message;
 }

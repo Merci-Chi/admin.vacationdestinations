@@ -36,6 +36,7 @@ export function emailBucket(status,due,now=Date.now()){
  const s=String(status||'').toLowerCase();
  if(['sent','delivered'].includes(s))return 'Sent';
  if(['failed','bounced'].includes(s))return 'Failed';
+ if(s==='cancelled')return 'Cancelled';
  if(s==='scheduled'||s==='queued'&&Date.parse(due)>now)return 'Scheduled';
  if(['queued','sending','unsynced','simulated'].includes(s))return 'Queued';
  return 'Other';

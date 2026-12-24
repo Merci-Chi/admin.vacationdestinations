@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validTimeZone,zoneLabel,localDate,scheduleInstant,formatEmailTime} from '../email-schedule.mjs';
+import {validTimeZone,zoneLabel,localDate,scheduleInstant,formatEmailTime,localTime,canManageEmail,splitScheduledBody,joinScheduledBody} from '../email-schedule.mjs';
 const zone='America/New_York', now=Date.parse('2026-01-01T00:00:00Z');
 test('winter and summer Eastern offsets',()=>{
  assert.equal(scheduleInstant('2026-12-24','10:00',zone,now),'2026-12-24T15:00:00.000Z');
@@ -25,4 +25,26 @@ test('dates, timezone, and labels are consistent',()=>{
 });
 test('other business timezones including fractional offsets',()=>{
  assert.equal(scheduleInstant('2026-12-24','10:00','Asia/Kolkata',now),'2026-12-24T04:30:00.000Z');
+});
+
+test('editing existing schedule uses business-local time',()=>{
+ assert.equal(localTime('2026-12-24T15:00:00Z',zone),'10:00');
+ assert.equal(localTime('2026-07-01T14:00:00Z',zone),'10:00');
+});
+test('only unclaimed queued jobs may be changed',()=>{
+ const job={status:'queued',attempts:0,providerId:null,leaseUntil:null};
+ assert.equal(canManageEmail(job),true);
+ for(const status of ['sending','sent','failed','cancelled'])assert.equal(canManageEmail({...job,status}),false);
+ assert.equal(canManageEmail({...job,attempts:1}),false);
+ assert.equal(canManageEmail({...job,providerId:'provider'}),false);
+ assert.equal(canManageEmail({...job,leaseUntil:'future'}),false);
+ assert.equal(canManageEmail(null),false);
+});
+test('editing preserves the generated payment block',()=>{
+ const block='Secure payment\nPackage — $99\nTotal due: $99\nPay: https://square.link/u/test';
+ const original='Hello!\n\n'+block;
+ assert.deepEqual(splitScheduledBody(original),{message:'Hello!',paymentBlock:block});
+ assert.equal(joinScheduledBody('Updated!',splitScheduledBody(original).paymentBlock),'Updated!\n\n'+block);
+ assert.equal(joinScheduledBody('',splitScheduledBody(block).paymentBlock),block);
+ assert.deepEqual(splitScheduledBody('Plain text'),{message:'Plain text',paymentBlock:''});
 });

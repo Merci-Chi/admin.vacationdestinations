@@ -24,7 +24,7 @@ export async function load(){
  if(!pe)for(const p of records.policy||[]){const row=published.find(x=>x.id===p.id&&x.version===p.version);if(row)p.publishedAt=p.version===1&&p.id==='privacy-policy'?'2024-01-01':p.version===1&&p.id==='cookie-policy'?'2026-12-18':row.published_at;}
  const {data:providers,error:ie}=await db.from('vd_integration_status').select('provider,status,checked_at');
  records.integrations=ie?null:(providers||[]);
- records.email=jobs.map(j=>({id:j.id,reservationId:j.reservation_id,to:j.recipient,subject:j.subject,body:j.body,status:j.status,due:j.due_at,templateId:j.template_id,lastError:j.last_error||null,providerId:j.provider_id||null}));
+ records.email=jobs.map(j=>({id:j.id,reservationId:j.reservation_id,to:j.recipient,subject:j.subject,body:j.body,status:j.status,due:j.due_at,templateId:j.template_id,lastError:j.last_error||null,providerId:j.provider_id||null,attempts:j.attempts,leaseUntil:j.lease_until||null}));
  return records;
 }
 export async function identity(){
@@ -50,6 +50,11 @@ export async function save(kind,item){
   const {error}=await db.from('vd_admin_records').upsert({kind,record_id:item.id,body:item},{onConflict:'kind,record_id'});if(error)throw Error(error.message);
  }
  return item;
+}
+export async function manageScheduledEmail(job,action,changes={}){
+ if(!db)throw Error('Please sign in.');
+ const {error}=await db.rpc('vd_manage_scheduled_email',{p_job_id:job.id,p_action:action,p_expected_due_at:job.due,p_expected_subject:job.subject,p_expected_body:job.body,p_subject:changes.subject??null,p_body:changes.body??null,p_due_at:changes.due??null});
+ if(error)throw Error(error.message);
 }
 export async function resetDemo(){if(!isDemo)return;localStorage.removeItem(DKEY);records=demoData();records.package=normalizePackages(records.package,{defaultFeatured:true});return records}
 
