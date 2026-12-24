@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.89.0";
 const env = (name: string) => Deno.env.get(name) || "";
 
 const relay =
-  "https://wfxuxrvygyzonkflpwoq.supabase.co/functions/v1/vd-mail-relay";
+  "https://glonbvrcudwuzjundrii.supabase.co/functions/v1/vd-mail-relay";
 
 const provider = "google-workspace";
 
@@ -212,7 +212,7 @@ Deno.serve(async req => {
         {
           ok: false,
           error: "Authorized mailbox could not be verified; messages remain queued",
-          reason: ["google_credentials_missing","google_refresh_failed","google_scope_invalid","google_identity_failed","google_mailbox_mismatch"].includes(verified.data?.reason) ? verified.data.reason : verified.status === 401 ? "relay_auth_failed" : "relay_unavailable"
+          reason: verified.status === 401 ? "relay_auth_failed" : verified.status === 404 ? "relay_not_deployed" : verified.status === 503 ? "mailbox_not_ready" : "relay_unavailable"
         },
         { status: 503 }
       );

@@ -1,4 +1,4 @@
--- Client Sites only. Safe to rerun if the table already exists.
+-- Apply ONLY to the Steady Hands portal project after explicit authorization.
 create table if not exists public.vd_mail_relay_receipts (
  job_id uuid primary key,
  payload_hash text not null check (length(payload_hash)=64),
