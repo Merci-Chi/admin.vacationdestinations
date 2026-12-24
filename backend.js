@@ -45,7 +45,7 @@ export async function save(kind,item){
  if(!item.id)throw Error('Record ID is required.');
  if(isDemo){const next=structuredClone(records);const list=next[kind]??=[];const i=list.findIndex(x=>x.id===item.id);if(kind==='package'&&item.featured&&list.filter(p=>p.featured&&p.id!==item.id).length>=5)throw Error('Only five packages can be featured.');if(i>=0)list[i]=structuredClone(item);else list.unshift(structuredClone(item));localStorage.setItem(DKEY,JSON.stringify(next));records=next;return item}
  if(kind==='email'){
-  const {error}=await db.rpc('vd_queue_reviewed_email',{p_reservation:item.reservationId,p_template:item.templateId,p_subject:item.subject,p_body:item.body,p_request_id:item.id,p_recipient:item.to});if(error)throw Error(error.message);
+  const {error}=await db.rpc('vd_queue_reviewed_email_at',{p_reservation:item.reservationId,p_template:item.templateId,p_subject:item.subject,p_body:item.body,p_request_id:item.id,p_recipient:item.to,p_due_at:item.scheduleAt??null});if(error)throw Error(error.message);
  } else {
   const {error}=await db.from('vd_admin_records').upsert({kind,record_id:item.id,body:item},{onConflict:'kind,record_id'});if(error)throw Error(error.message);
  }

@@ -1,11 +1,12 @@
 import {config} from './config.js?v=20261219-live-1';
 import {seed,statuses,qualification,tokens} from './data.js?v=20261219-live-1';
-import {connect,client,identity,load,save,isDemo,resetDemo,reorderPackages,uploadPackagePhoto,importWebsiteCatalog,saveAccountProfile} from './backend.js?v=20261224-email-payment';
+import {connect,client,identity,load,save,isDemo,resetDemo,reorderPackages,uploadPackagePhoto,importWebsiteCatalog,saveAccountProfile} from './backend.js?v=20261224-email-schedule';
 import {icon} from './icons.js';
 import {moveToSlot,featuredOrder,installPackageReorder} from './reorder.js?v=20261219-reorder-1';
 import {buildStay,choices,validPhoto,enrichPackage} from './packages.js?v=20261219-live-1';
 import {photoCandidates} from './photo-media.js?v=20261220-mobile-photos';
 import {paymentTemplate,paymentDetails,attachPayment,validatePaymentMessage,emailBucket,safeSquareLink,requiresPaymentLink,confirmationLabel} from './email-payment.mjs?v=20261224-confirmation';
+import {validTimeZone,zoneLabel,localDate,scheduleInstant,formatEmailTime} from './email-schedule.mjs?v=20261224-email-schedule';
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), toast=document.querySelector('#toast');
 const groups=[['Workspace',[['dashboard','Dashboard','layout-dashboard'],['reservations','Reservations','clipboard-list'],['calendar','Calendar','calendar-days'],['customers','Customers','users'],['destinations','Destinations','map-pin'],['payments','Payments','wallet']]],['Communications',[['email','Email Center','mail'],['automations','Automations','zap'],['documents','Welcome letters','file-text'],['policies','Terms & Policies','shield-check']]],['Management',[['reports','Reports','chart-no-axes-combined'],['staff','Employees & access','user-round-cog'],['integrations','Integrations','link'],['settings','Settings','settings']]]];
 const labels=Object.fromEntries(groups.flatMap(g=>g[1]).map(([id,label])=>[id,label]));
@@ -18,6 +19,8 @@ const today=()=>new Date().toISOString().slice(0,10);
 const dateAdd=(v,n)=>{const d=new Date(v+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+Number(n));return d.toISOString().slice(0,10)};
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const list=k=>data[k]||[], find=(k,id)=>list(k).find(x=>x.id===id);
+const businessTimezone=()=>validTimeZone(find('setting','business')?.timezone||seed.setting[0]?.timezone);
+const emailDateTime=v=>formatEmailTime(v,businessTimezone());
 const res=()=>list('reservation'), outstanding=r=>Math.max(0,Number(r.price)+Number(r.fees||0)-Number(r.paid||0));
 const archived=r=>r.archived===true;
 const isClosed=r=>archived(r)||['Cancelled','Declined','Expired','Completed'].includes(r.status);
@@ -160,7 +163,7 @@ function featuredPanel(){
 function destinations(){const packages=list('package'),count=packages.filter(p=>p.featured).length;return title('Destinations & packages','Manage your packages, prices, availability and resort photos.',(!isDemo&&user.role==='owner'&&!packages.length?button('Import website catalog','import-catalog',{class:'primary'}):'')+button('Add package','new-package',{class:'primary',disabled:!isManager()}))+featuredPanel()+panel('Package catalog','<div class="catalog-list" data-reorder-list="catalog">'+packages.map((p,i)=>'<div class="destination" data-reorder-id="'+esc(p.id)+'" '+(isManager()?'draggable="true"':'')+'>'+(isManager()?reorderGrip(p,'catalog'):'<span class="drag-wrap" aria-hidden="true"></span>')+photo(p)+'<div class="package-summary"><strong>'+esc(p.title)+'</strong><span class="subline">'+esc(p.stay)+' · '+currency(p.price)+'</span><div class="row">'+badge(p.published?'Published':'Draft',p.published?'green':'purple')+(p.featured?badge('Featured','amber'):'')+'</div></div><div class="package-actions">'+button(p.featured?'Unfeature package':'Feature package','feature-package',{id:p.id,class:'star-button '+(p.featured?'starred':''),iconOnly:true,aria:p.featured?'Unfeature package':'Feature package',pressed:!!p.featured,disabled:!isManager()||!p.published||(!p.featured&&count>=5)})+button('Move up','package-up',{id:p.id,iconOnly:true,aria:'Move package up',disabled:!isManager()||i===0})+button('Move down','package-down',{id:p.id,iconOnly:true,aria:'Move package down',disabled:!isManager()||i===packages.length-1})+button('Edit package','edit-package',{id:p.id,disabled:!isManager()})+'</div></div>').join('')+'</div>','<small>'+packages.length+' packages</small>')}
 
 function payments(){const rows=res().filter(r=>Number(r.paid)>0||active(r)&&outstanding(r)>0);return title('Payments','Track verified payments and balances. No card data is collected.',button('Check Square connection','square-connect',{disabled:!canEdit()}))+'<div class="stats">'+stat('Recorded payments',currency(res().reduce((s,r)=>s+Number(r.paid||0),0)),'$','All reservations')+stat('Outstanding',currency(res().filter(active).reduce((s,r)=>s+outstanding(r),0)),'◷','Active bookings')+stat('Paid bookings',res().filter(r=>outstanding(r)===0).length,'✓','Recorded balances')+stat('Provider',integrationStatus('square')[0],'◉','Square payments')+'</div>'+panel('Payment records',rowTable(rows))}
-function emailTable(rows){return '<div class="table-wrap"><table><thead><tr><th>Subject</th><th>Recipient</th><th>Scheduled</th><th>Status</th></tr></thead><tbody>'+rows.map(e=>'<tr><td><button class="link" data-action="email-preview" data-id="'+esc(e.id)+'">'+esc(e.subject)+'</button></td><td>'+esc(e.to)+'</td><td>'+esc(e.due?dateTime(e.due):'—')+'</td><td>'+badge(emailBucket(e.status,e.due)==='Scheduled'?'Scheduled':e.status)+(emailBucket(e.status,e.due)==='Queued'&&String(e.status).toLowerCase()==='queued'&&Date.parse(e.due)<Date.now()?'<small class="subline">Waiting for delivery</small>':'')+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length?'':empty('No messages in this view.'))}
+function emailTable(rows){return '<div class="table-wrap"><table><thead><tr><th>Subject</th><th>Recipient</th><th>Scheduled</th><th>Status</th></tr></thead><tbody>'+rows.map(e=>'<tr><td><button class="link" data-action="email-preview" data-id="'+esc(e.id)+'">'+esc(e.subject)+'</button></td><td>'+esc(e.to)+'</td><td>'+esc(e.due?emailDateTime(e.due):'—')+'</td><td>'+badge(emailBucket(e.status,e.due)==='Scheduled'?'Scheduled':e.status)+(emailBucket(e.status,e.due)==='Queued'&&String(e.status).toLowerCase()==='queued'&&Date.parse(e.due)<Date.now()?'<small class="subline">Waiting for delivery</small>':'')+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length?'':empty('No messages in this view.'))}
 function personalize(text,r){if(!r)return String(text||'');const values={first_name:r.name.split(' ')[0],destination:r.destination,reference:r.reference,requested_dates:r.requested?when(r.requested):'Undecided',checkin:r.checkin?when(r.checkin):'Pending',checkout:r.checkout?when(r.checkout):'Pending',resort_confirmation:r.resortConfirmation||'Pending',balance:currency(outstanding(r)),paid:currency(r.paid),instructions:r.instructions||'Contact reservations for instructions.'};return String(text||'').replace(/\{\{(\w+)\}\}/g,(_,k)=>values[k]??'')}
 function sample(){return null}
 function emailBodyPreview(body){return String(body||'').split(/(https:\/\/[^\s<>"']+)/g).map(part=>{try{const url=safeSquareLink(part);return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(part)+'</a>'}catch{return esc(part)}}).join('')}
@@ -200,10 +203,10 @@ function emailDraft(r,templateId){
  if(templateId==='confirmation'&&outstanding(r)>0)body=String(body||'')+'\n\nYour resort booking is confirmed, but payment is still due. Please complete your payment using the secure link below before travel.';
  return {subject:personalize(t.subject,r),body:personalize(body,r)};
 }
-async function queue(r,templateId,due=new Date().toISOString(),reviewed=null){
- const draft=emailDraft(r,templateId);if(reviewed)validatePaymentMessage(templateId,reviewed.body,reviewed.payment,outstanding(r));else if(requiresPaymentLink(templateId,outstanding(r)))throw Error('Review the message with a verified payment link first.');const job={id:reviewed?.id||uid(),reservationId:r.id,templateId,to:r.email,subject:reviewed?.subject??draft.subject,body:reviewed?.body??draft.body,status:'Queued',due};
+async function queue(r,templateId,due=null,reviewed=null){
+ const draft=emailDraft(r,templateId);if(reviewed)validatePaymentMessage(templateId,reviewed.body,reviewed.payment,outstanding(r));else if(requiresPaymentLink(templateId,outstanding(r)))throw Error('Review the message with a verified payment link first.');const job={id:reviewed?.id||uid(),reservationId:r.id,templateId,to:r.email,subject:reviewed?.subject??draft.subject,body:reviewed?.body??draft.body,status:'Queued',due:due||new Date().toISOString(),scheduleAt:due||null};
  if(!job.subject.trim()||!job.body.trim()||job.subject.length>250||job.body.length>30000||/[\r\n]/.test(job.subject))throw Error('Enter a valid subject and message.');
- if(isDemo)job.status=new Date(due)<=new Date()?'Unsynced':'Scheduled';
+ if(isDemo)job.status=new Date(job.due)<=new Date()?'Unsynced':'Scheduled';
  await persist('email',job);
 }
 function reviewEmail(r,templateId,edited=null){
@@ -235,14 +238,26 @@ function reviewEmail(r,templateId,edited=null){
  });
 }
 function confirmEmail(r,templateId,d){
- const connected=integrationStatus('google-workspace')[0]==='Connected';
- modal('Confirm email','<div class="email-review-meta">'+kv('To',r.name+' · '+r.email)+(isDemo?badge('Unsynced','amber'):badge(connected?'Ready to send':'Delivery not connected',connected?'blue':'amber'))+'</div>'+(isDemo?'<div class="sync-notice">'+icon('wifi-off')+' Email is currently unsynced. It will be saved locally, not sent.</div>':connected?'<div class="sync-notice">'+icon('send')+' The authorized mailbox will deliver this approved message.</div>':'<div class="sync-notice">'+icon('alert-circle')+' This message will stay queued until the reservations mailbox is connected.</div>')+brandedLetter(d.subject,d.body)+'<div class="row">'+button('Back to edit','review-back')+'</div>',connected&&!isDemo?'Send email':'Confirm & queue',async()=>{
+ const connected=integrationStatus('google-workspace')[0]==='Connected',zone=businessTimezone();
+ const date=d.scheduleDate||'',time=d.scheduleTime||'';
+ const scheduling=choice('Delivery','delivery',[['now','Send now'],['schedule','Schedule send']],d.delivery||'now')+
+ '<div id="email-schedule-fields" hidden><div class="formgrid">'+field('Send date','scheduleDate',date,'date','min="'+esc(localDate(Date.now(),zone))+'"')+field('Send time','scheduleTime',time,'time')+'</div><small>Time zone: '+esc(zoneLabel(zone))+'</small></div>';
+ modal('Confirm email','<div class="email-review-meta">'+kv('To',r.name+' · '+r.email)+(isDemo?badge('Unsynced','amber'):badge(connected?'Ready to send':'Delivery not connected',connected?'blue':'amber'))+'</div>'+(isDemo?'<div class="sync-notice">'+icon('wifi-off')+' Email is currently unsynced. It will be saved locally, not sent.</div>':connected?'<div class="sync-notice">'+icon('send')+' The authorized mailbox will deliver this approved message at the selected time.</div>':'<div class="sync-notice">'+icon('alert-circle')+' This message will stay queued until the reservations mailbox is connected.</div>')+scheduling+brandedLetter(d.subject,d.body)+'<div class="row">'+button('Back to edit','review-back')+'</div>',connected&&!isDemo?'Send now':'Queue now',async f=>{
   const current=find('reservation',r.id);if(!current||current.email!==r.email)throw Error('Recipient changed. Review again.');
   validatePaymentMessage(templateId,d.body,d.payment,outstanding(current));
-  await queue(current,templateId,new Date().toISOString(),d);
-  notify(isDemo?'Email queued locally · Unsynced':connected?'Email queued for delivery.':'Message queued · sender not connected.');
+  const due=f.delivery==='schedule'?scheduleInstant(f.scheduleDate,f.scheduleTime,zone):null;
+  await queue(current,templateId,due,d);
+  notify(isDemo?'Email queued locally · Unsynced':due?'Email scheduled for '+formatEmailTime(due,zone)+(connected?'.':' · sender not connected.'):connected?'Email queued for delivery.':'Message queued · sender not connected.');
  });
- dialog.querySelector('form').addEventListener('click',e=>{if(e.target.closest('[data-action="review-back"]')){e.stopPropagation();reviewEmail(r,templateId,d)}});
+ const form=dialog.querySelector('form'),delivery=form.elements.delivery,fields=form.querySelector('#email-schedule-fields'),submit=form.querySelector('[type="submit"]');
+ const updateDelivery=()=>{
+  const scheduled=delivery.value==='schedule';
+  fields.hidden=!scheduled;
+  for(const input of fields.querySelectorAll('input')){input.disabled=!scheduled;input.required=scheduled;}
+  submit.textContent=scheduled?(isDemo?'Schedule locally':'Schedule email'):connected&&!isDemo?'Send now':'Queue now';
+ };
+ delivery.addEventListener('change',updateDelivery);updateDelivery();
+ form.addEventListener('click',e=>{if(e.target.closest('[data-action="review-back"]')){e.stopPropagation();reviewEmail(r,templateId,{...d,delivery:delivery.value,scheduleDate:form.elements.scheduleDate.value,scheduleTime:form.elements.scheduleTime.value})}});
 }
 function composeEmail(id,paymentOnly=false){
  const rows=visibleRes().filter(r=>r.email&&(!paymentOnly||!isClosed(r)&&outstanding(r)>0));
@@ -347,7 +362,7 @@ async function handle(action,id){const managerOnly=['edit-template','edit-doc','
  if(action==='compose'||action==='compose-payment')return composeEmail(id,action==='compose-payment');
  if(action==='email-refresh'){await refresh();render();notify('Email status refreshed.');return}
 
- if(action==='email-preview'){const e=find('email',id);return modal('Email preview',kv('To',e.to)+kv('Status',emailBucket(e.status,e.due)==='Scheduled'?'Scheduled':prettyStatus(e.status))+(e.lastError?'<div class="message">'+esc(e.lastError)+'</div>':'')+brandedLetter(e.subject,e.body),null)}
+ if(action==='email-preview'){const e=find('email',id);return modal('Email preview',kv('To',e.to)+kv('Status',emailBucket(e.status,e.due)==='Scheduled'?'Scheduled':prettyStatus(e.status))+(e.due?kv('Scheduled delivery',emailDateTime(e.due)):'')+(e.lastError?'<div class="message">'+esc(e.lastError)+'</div>':'')+brandedLetter(e.subject,e.body),null)}
  if(action==='email-view'){emailView=id;render();return}if(action==='template'){selectedTemplate=id;render();return}if(action==='edit-template')return templateModal(find('template',id));
  if(action==='doc'){selectedDoc=id;render();return}if(action==='edit-doc'){let d=find('document',id);return modal('Edit welcome letter',area('Welcome letter','content',d.content,14)+'<small>Fields: '+tokens.map(t=>'{{'+t+'}}').join(', ')+'</small>','Save template',async f=>{await persist('document',{...d,...f});notify('Welcome letter saved.')})}
  if(action==='preview-letter'){const [rid,type]=id.split('|');return letterModal(find('reservation',rid),type)}
