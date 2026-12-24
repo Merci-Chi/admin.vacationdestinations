@@ -24,7 +24,7 @@ export async function load(){
  if(!pe)for(const p of records.policy||[]){const row=published.find(x=>x.id===p.id&&x.version===p.version);if(row)p.publishedAt=p.version===1&&p.id==='privacy-policy'?'2024-01-01':p.version===1&&p.id==='cookie-policy'?'2026-12-18':row.published_at;}
  const {data:providers,error:ie}=await db.from('vd_integration_status').select('provider,status,checked_at');
  records.integrations=ie?null:(providers||[]);
- records.email=jobs.map(j=>({id:j.id,reservationId:j.reservation_id,to:j.recipient,subject:j.subject,body:j.body,status:j.status,due:j.due_at,templateId:j.template_id}));
+ records.email=jobs.map(j=>({id:j.id,reservationId:j.reservation_id,to:j.recipient,subject:j.subject,body:j.body,status:j.status,due:j.due_at,templateId:j.template_id,lastError:j.last_error||null,providerId:j.provider_id||null}));
  return records;
 }
 export async function identity(){

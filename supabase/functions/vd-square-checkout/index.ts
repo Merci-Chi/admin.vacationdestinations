@@ -163,17 +163,25 @@ async function withLease(client:any,id:string,fn:(o:any)=>Promise<any>){
  if(error||!data)fail(409,"Another checkout operation is in progress. Check payment status and try again.");
  try{return await fn(data)}finally{await client.from("vd_square_orders").update({lease_id:null,lease_until:null}).eq("id",id).eq("lease_id",lease)}
 }
-async function renew(client:any,id:string,key:string,cancel=false){
+async function persistLink(client:any,id:string,a:any){
+  const {data:updated,error:saveError}=await client.from("vd_square_orders").update({status:"pending_payment",square_order_id:a.square_order_id,square_payment_link_id:a.square_link_id,payment_url:a.payment_url}).eq("id",id).neq("status","paid").select("*").maybeSingle();
+  if(saveError)fail(503,"Could not save the checkout link. Retry the same attempt.");
+  if(!updated)return result(await readOrder(client,id));
+  return result(updated,{payment_url:paymentURL(a.payment_url),attempt_id:a.id});
+}
+async function renew(client:any,id:string,key:string,cancel=false,reuse=false){
  return withLease(client,id,async(o)=>{
   if(o.status==="paid")return result(o);
   if(o.environment!==ENV)fail(409,"Order environment changed. Contact reservations.");
   let a=await attempt(client,id);
-  if(a&&a.id===key&&!cancel){
+  if(a&&(a.id===key||reuse)&&!cancel){
    // A retry of a lost response is not a new intentional click.
    if(a.status==="creating")a=await createLink(client,o,a);
    const checked=await inspect(client,o,a);if(checked.order.status==="paid")return result(checked.order);
-   if(checked.state==="CANCELED")fail(409,"This attempt is canceled. Start a new checkout.");
-   return result(o,{status:"pending_payment",payment_url:paymentURL(a.payment_url),attempt_id:a.id});
+   if(checked.state!=="CANCELED")return persistLink(client,id,a);
+   if(!reuse||a.id===key)fail(409,"This attempt is canceled. Start a new checkout.");
+   // A confirmed canceled attempt can be replaced with a new key.
+
   }
   if(a){o=await closeAttempt(client,o,a);if(o.status==="paid")return result(o)}
   if(cancel)return result(o,{status:"pending_link"});
@@ -183,10 +191,7 @@ async function renew(client:any,id:string,key:string,cancel=false){
   const newAttempt=await attempt(client,id);
   if(!newAttempt||newAttempt.id!==key)fail(503,"Could not prepare checkout.");
   a=await createLink(client,o,newAttempt);
-  const {data:updated,error:saveError}=await client.from("vd_square_orders").update({status:"pending_payment",square_order_id:a.square_order_id,square_payment_link_id:a.square_link_id,payment_url:a.payment_url}).eq("id",id).neq("status","paid").select("*").maybeSingle();
-  if(saveError)fail(503,"Could not save the checkout link. Retry the same attempt.");
-  if(!updated)return result(await readOrder(client,id));
-  return result(updated,{payment_url:paymentURL(a.payment_url),attempt_id:a.id});
+  return persistLink(client,id,a);
  });
 }
 async function status(client:any,o:any){
@@ -231,16 +236,31 @@ Deno.serve(async(req:Request)=>{
   const client=db();
   if(req.headers.has("x-square-hmacsha256-signature"))return reply(200,await webhook(client,req,raw),origin);
   const b=JSON.parse(raw);if(!b||typeof b!=="object"||Array.isArray(b))fail(400,"Invalid request.");
-  if(b.action==="admin_connect"||b.action==="admin_create"||b.action==="admin_status"||b.action==="admin_cancel"){
+  if(b.action==="admin_connect"||b.action==="admin_create"||b.action==="admin_email_link"||b.action==="admin_status"||b.action==="admin_cancel"){
    if(origin!==ADMIN)fail(403,"Admin access required.");
    await requireStaff(client,req);
    if(b.action==="admin_connect"){await checkLocation(client);return reply(200,{ok:true,status:"connected"},origin)}
    const rid=text(b.reservation_id,150,true)!;
-   if(b.action==="admin_create"){
+   if(b.action==="admin_create"||b.action==="admin_email_link"){
+    if(b.action==="admin_email_link"&&ENV!=="production")fail(409,"Live payment links cannot be emailed in test mode.");
     if(!uuid(b.attempt_key))fail(400,"Invalid checkout attempt.");
     await checkLocation(client);
     const {data:id,error}=await client.rpc("vd_create_admin_square_order",{p_reservation:rid,p_environment:ENV});
     if(error||!id)fail(409,"No payable balance or the reservation has an existing payment that requires review.");
+    if(b.action==="admin_email_link"){
+     const order=await readOrder(client,id);
+     if(order.admin_reservation_id!==rid){
+      const {data:requests,error:qe}=await client.from("vd_checkout_requests").select("id").eq("payment_order_id",id);
+      if(qe||!requests?.some((q:any)=>String(q.id)===rid))fail(409,"Reservation is not linked to this order.");
+      const ids=requests.map((q:any)=>String(q.id));
+      const {data:rows,error:re}=await client.from("vd_admin_records").select("record_id,body").eq("kind","reservation").in("record_id",ids);
+      if(re||rows?.length!==ids.length)fail(409,"Could not verify every reservation in this checkout.");
+      const selected=rows.find((r:any)=>r.record_id===rid)?.body;
+      if(!selected?.email||rows.some((r:any)=>r.body?.email!==selected.email))fail(409,"These reservations have different guest email addresses. Review the order separately.");
+     }
+     const payment=await renew(client,id,b.attempt_key,false,true);
+     return reply(200,{...payment,payment_items:order.line_items.map((item:any)=>({name:item.name,amount_cents:item.amount_cents}))},origin);
+    }
     return reply(200,await renew(client,id,b.attempt_key),origin);
    }
    const {data:rec,error}=await client.from("vd_admin_records").select("body").eq("kind","reservation").eq("record_id",rid).maybeSingle();

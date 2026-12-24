@@ -1,0 +1,12 @@
+# Vacation Destinations email delivery: Google Workspace
+The active mailbox authorization is stored in **Steady Hands portal** (`glonbvrcudwuzjundrii`), not Client Sites. The current connected Supabase tool must be granted authorized access to that specific project before deploying the relay. Do not export the OAuth refresh token, access token, or decryption key.
+ 
+## Deployment order
+1. In the portal project, verify the selected business profile and the active, unrevoked Workspace authorization for reservations@vacationdestinationsfl.com. Apply `supabase/portal-relay/receipts.sql`; deploy the dedicated `vd-mail-relay` from `supabase/portal-relay/vd-mail-relay/index.ts` with gateway JWT verification off (each request requires the dedicated secret). It reuses the portal's existing EMAIL_CONNECTION_KEY and Google OAuth client secrets without returning them.
+2. Set **VD_PORTAL_PROJECT_ID** in the relay to the authorized Vacation Destinations business profile ID, not a client-selected identifier. Set a unique random 32+ character **VD_MAIL_RELAY_SECRET** in the portal relay and Client Sites worker's Edge Function secrets. Never share it in chat or commit it to source.
+3. Deploy `vd-email-worker` to Client Sites with gateway JWT verification off (each request requires VD_WORKER_SECRET, a different random 32+ character secret). Set **VD_WORKER_SECRET** in Client Sites Edge secrets. Store that same worker secret in Client Sites Vault as `vd_email_worker_secret`.
+4. Call the worker with its secret and `{"action":"health"}` to verify the mailbox, consent, Google identity and token refresh without sending anything. The portal may need Google reauthorization if the saved refresh token has expired/revoked.
+5. Verify a controlled send to an approved test recipient, not real customer records. Then run `supabase/vd-email-schedule.sql` in Client Sites to process due messages every minute. Existing due jobs will start delivering automatically; review the queue and obtain approval before activation.
+6. Monitor Email Center. Sent is set only after Gmail returns a provider message ID. Failed or unknown deliveries require reconciliation before retries. A canceled/paid/obsolete payment link will not be sent. Keep the existing two queued customer messages until the sender is verified.
+ 
+The portal function is deliberately fixed to the one authorized Vacation Destinations profile and mailbox; nothing is selected by client-provided identity. It does not permit token export or general mailbox access.
