@@ -9,7 +9,7 @@ layout: null
 const BUILD = {{ vd_revision | jsonify }};
 const SCOPE = new URL(self.registration.scope);
 const STATIC = /\.(?:js|mjs|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|webmanifest)$/i;
-self.addEventListener('install', () => { /* The next worker waits until the update is accepted or old tabs close. */ });
+self.addEventListener('install', () => { /* The next worker waits until the app safely activates it or old tabs close. */ });
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('message', event => {
   if (event.data?.type === 'VD_ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
