@@ -103,15 +103,18 @@ async function update(
   if (error) throw Error("Queue update failed.");
 }
 
-async function validPaymentLink(db: any, job: any) {
+async function validPaymentLink(db: any, job: any, reservation: any) {
+  const balance = Math.max(0, Number(reservation.price) + Number(reservation.fees || 0) - Number(reservation.paid || 0));
+  if (!Number.isFinite(balance)) return false;
+  const paymentTemplate = ["payment", "payment-reminder"].includes(job.template_id);
+  const confirmation = job.template_id === "confirmation";
+  const travelNotice = ["welcome","checkin","reminder-30","reminder-14","checkout","presentation","thanks","review","updated"].includes(job.template_id);
   const links = (
     String(job.body).match(/https:\/\/[^\s<>"']+/g) || []
   ).filter(isSquare);
-
-  if (!links.length) {
-    return !["payment", "payment-reminder"]
-      .includes(job.template_id);
-  }
+  // Never send a stale payment request or a link-less unpaid confirmation.
+  if (paymentTemplate && balance <= 0 || travelNotice && balance > 0 || confirmation && balance <= 0 && links.length) return false;
+  if (!links.length) return !paymentTemplate && !(confirmation && balance > 0);
 
   const { data: orders, error } = await db
     .from("vd_square_orders")
@@ -296,10 +299,10 @@ Deno.serve(async req => {
           continue;
         }
 
-        if (!await validPaymentLink(db, job)) {
+        if (!await validPaymentLink(db, job, r)) {
           await update(db, job.id, "cancelled", {
             last_error:
-              "The payment link changed or is no longer payable. Compose a fresh payment request if needed."
+              "Payment or reservation status changed, or the required link is missing. Review and compose a new message if needed."
           });
 
           cancelled++;

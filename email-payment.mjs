@@ -1,8 +1,10 @@
 // Payment email content is based on the server-confirmed checkout, never an editable amount.
 export const paymentTemplate=id=>['payment','payment-reminder'].includes(id);
+export const requiresPaymentLink=(template,balance)=>paymentTemplate(template)||(template==='confirmation'&&Number(balance)>0);
+export const confirmationLabel=balance=>Number(balance)>0?'Send reservation confirmation with payment link':'Send reservation confirmation';
 export function safeSquareLink(value){
  const u=new URL(value);
- if(u.protocol!=='https:'||u.username||u.password||!['square.link','square.site','squareup.com','squareupsandbox.com'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))throw Error('Invalid Square checkout link.');
+ if(u.protocol!=='https:'||u.username||u.password||!['square.link','square.site','squareup.com'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))throw Error('Invalid Square checkout link.');
  return u.href;
 }
 export function paymentDetails(result,reservation,formatMoney){
@@ -24,9 +26,11 @@ export function attachPayment(body,payment,previous=null,template='payment'){
  if(payment.combined)text=text.replace(/Your (?:outstanding )?balance for [^\n]+? is \$[\d,.]+\./,'Your selected packages are part of a combined checkout.');
  return text+(text?'\n\n':'')+payment.block;
 }
-export function validatePaymentMessage(template,body,payment){
- if(paymentTemplate(template)&&!payment)throw Error('Generate the secure payment link before continuing.');
- if(payment&&!String(body||'').includes(payment.url))throw Error('Keep the verified Square checkout link in the message.');
+export function validatePaymentMessage(template,body,payment,balance=null){
+ if(balance!==null&&paymentTemplate(template)&&Number(balance)<=0)throw Error('No outstanding balance. Refresh the reservation.');
+ if(balance!==null&&template==='confirmation'&&Number(balance)<=0&&payment)throw Error('Payment has already been received. Send the confirmation without a payment link.');
+ if(requiresPaymentLink(template,balance)&&!payment)throw Error('Generate the secure payment link before continuing.');
+ if(payment&&(!String(body||'').includes(payment.url)||(payment.block&&!String(body||'').includes(payment.block))))throw Error('Keep the verified payment link and checkout amount together in the message.');
 }
 export function emailBucket(status,due,now=Date.now()){
  const s=String(status||'').toLowerCase();
