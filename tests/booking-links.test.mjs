@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {generalBookingLink,packageBookingLink,facebookShareLink} from '../booking-links.mjs';
+const site='https://vacationdestinationfl.com';
+assert.equal(generalBookingLink(site),site+'/book');
+const first={id:'pkg-westgate-town-center-1br',published:true,detail:'details/legacy-18.html'};
+const second={...first,id:'pkg-westgate-town-center-2br'};
+assert.equal(packageBookingLink(site,first),site+'/book/?package='+first.id);
+assert.equal(packageBookingLink(site,second),site+'/book/?package='+second.id);
+assert.notEqual(packageBookingLink(site,first),packageBookingLink(site,second));
+assert.equal(new URL(facebookShareLink(packageBookingLink(site,second))).searchParams.get('u'),packageBookingLink(site,second));
+assert.throws(()=>packageBookingLink(site,{...first,published:false}),/Publish/);
+assert.throws(()=>packageBookingLink(site,{...first,id:'other&package=first'}),/valid/);
+console.log('PASS: general link, exact shared IDs, Facebook encoding, draft and invalid ID guards');

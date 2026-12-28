@@ -481,3 +481,14 @@ img.photo,img.gallery-image{display:block;object-fit:cover;object-position:cente
  .destination[draggable=true] img.photo{width:64px;height:66px}
  .featured-card img.photo{aspect-ratio:16/9;height:auto}
 }
+
+/* Published-package links are read-only; keep the existing catalog controls aligned. */
+dialog.booking-share-dialog{width:min(520px,calc(100% - 24px));max-width:520px}
+.booking-share-actions{display:flex;flex-wrap:wrap;gap:8px}
+.booking-share-actions .btn{flex:1 1 auto}
+@media(max-width:600px){
+ .package-actions .share-package-button{grid-column:1/-1;width:100%;grid-row:2}
+ dialog.booking-share-dialog[open]{inset:0;margin:auto;height:auto;max-height:calc(100dvh - 24px);border-radius:16px;width:calc(100% - 24px);max-width:520px}
+ dialog.booking-share-dialog .panel-body{flex:0 1 auto;min-height:0}
+ dialog.booking-share-dialog .dialog-content{flex:0 1 auto}
+}
