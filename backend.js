@@ -29,6 +29,8 @@ export async function load(){
   db.from('vd_inquiries').select('*').order('created_at',{ascending:false}),
   db.rpc('vd_website_report')
  ]);
+ const calls=await db.from('vd_call_slots').select('*').order('starts_at',{ascending:true}).limit(500);
+ records.callSlots=calls.error?null:calls.data;
  records.websiteContact=contact.error?null:contact.data;
  records.inquiry=inquiries.error?null:(inquiries.data||[]);
  records.websiteReport=report.error?null:(report.data||[]);

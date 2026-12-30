@@ -499,3 +499,5 @@ dialog.booking-share-dialog{width:min(520px,calc(100% - 24px));max-width:520px}
 #website-contact-form{max-width:720px}
 #inquiry-search{min-width:0;flex:1}
 @media(max-width:600px){#inquiry-search{width:100%}.vd-contact-options{padding:10px}}
+
+.topbar [data-action="push-settings"]{min-width:38px;min-height:38px;flex-shrink:0}.topbar [data-action="push-settings"].push-active{color:#006058;background:#e5f4e9;border-color:#8ac49b}

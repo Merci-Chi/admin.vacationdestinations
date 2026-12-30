@@ -1,0 +1,8 @@
+# Booking machine
+
+- Public: `/book/` preserves package selection, cart and checkout. `/schedule.html` is a separate guest phone appointment flow.
+- Admin: Appointments → Publish availability. Select a date, Eastern time and duration; overlapping slots are rejected. Only publish times you can actually cover. Guests can lock an open future slot, and the appointment creates a linked inquiry.
+- Appointment confirmation and one-hour reminder are queued in Email Center; cancellation queues a cancellation notice. Staff can message the guest from Appointments. Existing resort confirmation/payment and travel reminders retain their previous verified-payment requirements.
+- Notification bell → Enable on this device, then Send test notification. Each staff device opts in separately; iOS users must first add the web app to the Home Screen. Notifications contain only generic booking, payment and inquiry alerts, never guest identifying information.
+- Production: apply `supabase/vd-booking-machine.sql`, then `supabase/vd-appointment-communications.sql`; deploy `vd-book-call`, `vd-push-worker` and the updated `vd-email-worker`; apply `supabase/vd-push-cron.sql`. The push worker uses the existing signed worker secret, generates a VAPID key pair in a service-role-only table, and sends using standard Web Push. The public appointment function limits booking to published slots with a transaction lock and one upcoming appointment per contact email/phone. Staff should cancel suspicious bookings. There is no CAPTCHA or guest email verification yet.
+- The first publish must include an available time before the public guest form accepts bookings. The code does not create real appointments automatically.

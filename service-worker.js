@@ -35,3 +35,26 @@ self.addEventListener('fetch', event => {
   url.searchParams.set('__vd_build', BUILD);
   event.respondWith(fetch(new Request(url.href, request), {cache:'no-store'}).catch(() => fetch(request, {cache:'no-store'})));
 });
+ 
+// Never place personal guest details on a device's lock screen.
+self.addEventListener('push',event=>{
+ let msg={};try{msg=event.data?.json()||{}}catch{}
+ const routes=['reservations','inquiries','appointments','payments','email'];
+ const route=routes.includes(msg.route)?msg.route:'dashboard';
+ event.waitUntil(self.registration.showNotification(String(msg.title||'Vacation Destinations').slice(0,100),{
+  body:String(msg.body||'Open the admin app to review an update.').slice(0,180),tag:String(msg.tag||'vd-update'),icon:new URL('pwa-icons/icon-192.png',SCOPE).href,
+  badge:new URL('pwa-icons/icon-192.png',SCOPE).href,data:{route}
+ }));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const allowed=['reservations','inquiries','appointments','payments','email','dashboard'];
+ const route=allowed.includes(event.notification.data?.route)?event.notification.data.route:'dashboard';
+ const u=new URL('#'+route,SCOPE).href;
+ event.waitUntil((async()=>{
+  for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+   if(c.url.startsWith(SCOPE.href)){await c.navigate(u);return c.focus();}
+  }
+  return self.clients.openWindow(u);
+ })());
+});

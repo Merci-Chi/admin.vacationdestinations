@@ -271,6 +271,15 @@ Deno.serve(async req => {
 
     for (const job of jobs || []) {
       try {
+        const isCall = ["call-confirmation","call-reminder","call-cancelled","call-manual"].includes(job.template_id);
+        if (isCall) {
+          const {data: slot,error: se}=await db.from("vd_call_slots").select("status,starts_at,inquiry_id").eq("inquiry_id",job.reservation_id).maybeSingle();
+          if(se) throw se;
+          const {data: inquiry,error: ie}=await db.from("vd_inquiries").select("email").eq("id",job.reservation_id).maybeSingle();
+          if(ie) throw ie;
+          const valid = slot && inquiry?.email===job.recipient && (job.template_id==="call-manual" || (job.template_id==="call-cancelled" ? slot.status==="cancelled" : slot.status==="booked" && Date.parse(slot.starts_at)>Date.now()));
+          if(!valid){await update(db,job.id,"cancelled");cancelled++;continue;}
+        } else {
         const { data: reservation, error: lookup } =
           await db
             .from("vd_admin_records")
@@ -309,6 +318,7 @@ Deno.serve(async req => {
           continue;
         }
 
+        }
         const answer = await callRelay({
           action: "send",
           job_id: job.id,
