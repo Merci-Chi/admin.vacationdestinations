@@ -38,17 +38,17 @@ revoke all on public.vd_admin_records from anon, authenticated;
 grant select,insert,update on public.vd_admin_records to authenticated;
 drop policy if exists vd_records_read on public.vd_admin_records;
 create policy vd_records_read on public.vd_admin_records for select to authenticated using (
-  (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')
+  (select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')
 );
 drop policy if exists vd_records_insert on public.vd_admin_records;
 create policy vd_records_insert on public.vd_admin_records for insert to authenticated with check (
-  (select auth.jwt()->>'aal')='aal2' and ((select public.vd_staff_role()) in ('owner','manager') or
+  (select auth.jwt()->>'aal') in ('aal1','aal2') and ((select public.vd_staff_role()) in ('owner','manager') or
   (kind='reservation' and (select public.vd_staff_role())='agent'))
 );
 drop policy if exists vd_records_update on public.vd_admin_records;
 create policy vd_records_update on public.vd_admin_records for update to authenticated
-using ((select auth.jwt()->>'aal')='aal2' and ((select public.vd_staff_role()) in ('owner','manager') or (kind='reservation' and (select public.vd_staff_role())='agent')))
-with check ((select auth.jwt()->>'aal')='aal2' and ((select public.vd_staff_role()) in ('owner','manager') or (kind='reservation' and (select public.vd_staff_role())='agent')));
+using ((select auth.jwt()->>'aal') in ('aal1','aal2') and ((select public.vd_staff_role()) in ('owner','manager') or (kind='reservation' and (select public.vd_staff_role())='agent')))
+with check ((select auth.jwt()->>'aal') in ('aal1','aal2') and ((select public.vd_staff_role()) in ('owner','manager') or (kind='reservation' and (select public.vd_staff_role())='agent')));
 
 create table if not exists public.vd_public_packages (
   id text primary key,
@@ -114,11 +114,11 @@ create policy vd_public_packages_read on public.vd_public_packages for select to
 drop policy if exists vd_public_policies_read on public.vd_public_policies;
 create policy vd_public_policies_read on public.vd_public_policies for select to anon,authenticated using(true);
 drop policy if exists vd_versions_staff on public.vd_policy_versions;
-create policy vd_versions_staff on public.vd_policy_versions for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) is not null);
+create policy vd_versions_staff on public.vd_policy_versions for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) is not null);
 drop policy if exists vd_acceptances_staff on public.vd_policy_acceptances;
-create policy vd_acceptances_staff on public.vd_policy_acceptances for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) is not null);
+create policy vd_acceptances_staff on public.vd_policy_acceptances for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) is not null);
 drop policy if exists vd_audit_staff on public.vd_audit_log;
-create policy vd_audit_staff on public.vd_audit_log for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager'));
+create policy vd_audit_staff on public.vd_audit_log for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager'));
 
 create table if not exists public.vd_email_jobs (
   id uuid primary key default gen_random_uuid(),
@@ -142,7 +142,7 @@ revoke all on public.vd_email_jobs from anon,authenticated;
 grant select on public.vd_email_jobs to authenticated;
 drop policy if exists vd_email_read on public.vd_email_jobs;
 create policy vd_email_read on public.vd_email_jobs for select to authenticated using (
- (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')
+ (select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')
 );
 
 -- Protect state changes independently of frontend controls.
@@ -304,7 +304,7 @@ create or replace function vd_private.manual_email(p_reservation text,p_template
 returns void language plpgsql security definer set search_path='' as $$
 declare r jsonb;
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
  select body into r from public.vd_admin_records where kind='reservation' and record_id=p_reservation;
  if r is null then raise exception 'Reservation not found'; end if;
  if exists(select 1 from public.vd_email_jobs where reservation_id=p_reservation and template_id=p_template and created_at>now()-interval '1 minute' and status <> 'cancelled') then raise exception 'A matching email was recently queued'; end if;
@@ -322,7 +322,7 @@ create or replace function vd_private.record_terms(p_reservation text,p_evidence
 returns void language plpgsql security definer set search_path='' as $$
 declare r jsonb; terms record; base_version integer;
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
  if char_length(trim(p_evidence))<3 or p_method not in ('Signed document','Verified written acceptance') then raise exception 'Documented acceptance evidence required'; end if;
  select body into r from public.vd_admin_records where kind='reservation' and record_id=p_reservation for update;
  if r is null then raise exception 'Reservation not found'; end if;
@@ -448,7 +448,7 @@ create trigger vd_publish_package_fields after insert or update on public.vd_adm
 create or replace function vd_private.vd_reorder_packages(p_ids text[])
 returns void language plpgsql security definer set search_path='' as $$
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager')) then raise exception 'Manager permission required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager')) then raise exception 'Manager permission required'; end if;
  perform pg_advisory_xact_lock(183741,5);
  if p_ids is null or cardinality(p_ids)<>(select count(*) from public.vd_admin_records where kind='package')
   or cardinality(p_ids)<>(select count(distinct id) from unnest(p_ids) id)
@@ -467,7 +467,7 @@ create or replace function vd_private.vd_queue_reviewed_email(p_reservation text
 returns void language plpgsql security definer set search_path='' as $$
 declare r jsonb; t jsonb; k text;
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
  if p_request_id is null or p_request_id !~ '^[A-Za-z0-9-]{8,100}$' then raise exception 'Invalid request ID'; end if;
  if p_subject is null or length(btrim(p_subject))=0 or length(p_subject)>250 or p_subject ~ '[\r\n]' or p_body is null or length(btrim(p_body))=0 or length(p_body)>30000 then raise exception 'Invalid email text'; end if;
  select body into r from public.vd_admin_records where kind='reservation' and record_id=p_reservation;
@@ -500,7 +500,7 @@ values('vd-package-media','vd-package-media',true,5242880,array['image/jpeg','im
 on conflict(id) do nothing;
 drop policy if exists vd_package_media_upload on storage.objects;
 create policy vd_package_media_upload on storage.objects for insert to authenticated with check
-(bucket_id='vd-package-media' and (storage.foldername(name))[1]='packages' and (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager'));
+(bucket_id='vd-package-media' and (storage.foldername(name))[1]='packages' and (select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager'));
 
 -- Provider verification: trusted service-side checks write these rows, not the admin browser.
 create table if not exists public.vd_integration_status (
@@ -515,7 +515,7 @@ grant select,insert,update,delete on table public.vd_integration_status to servi
 drop policy if exists vd_integration_status_staff_read on public.vd_integration_status;
 create policy vd_integration_status_staff_read on public.vd_integration_status
  for select to authenticated
- using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+ using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
 
 -- No connected status is seeded. A successful authenticated provider check must upsert
 -- the provider, status, and checked_at server-side; never store tokens in this table.

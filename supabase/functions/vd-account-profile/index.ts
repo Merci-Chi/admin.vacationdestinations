@@ -38,8 +38,8 @@ Deno.serve(async (req: Request) => {
     uid = auth.user.id;
     const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     const claims = JSON.parse(atob(b64.padEnd(Math.ceil(b64.length / 4) * 4, "=")));
-    if (claims.sub !== uid || claims.aal !== "aal2")
-      return reply(403, { error: "Complete two-factor verification first." });
+    if (claims.sub !== uid || !["aal1", "aal2"].includes(claims.aal))
+      return reply(403, { error: "Sign in with your verified account." });
 
     const { data: staff, error: staffError } = await db.from("vd_staff")
       .select("active,setup_required,setup_completed_at").eq("user_id", uid).maybeSingle();

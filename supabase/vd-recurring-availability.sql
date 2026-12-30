@@ -22,8 +22,8 @@ alter table public.vd_call_day_overrides enable row level security;
 revoke all on public.vd_call_availability,public.vd_call_day_overrides from public,anon,authenticated;
 grant select on public.vd_call_availability,public.vd_call_day_overrides to authenticated;
 grant all on public.vd_call_availability,public.vd_call_day_overrides to service_role;
-create policy vd_call_availability_staff on public.vd_call_availability for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
-create policy vd_call_overrides_staff on public.vd_call_day_overrides for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+create policy vd_call_availability_staff on public.vd_call_availability for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+create policy vd_call_overrides_staff on public.vd_call_day_overrides for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
 
 -- Google Calendar's busy-only cache never exposes other event names or guest data.
 create table public.vd_calendar_state(
@@ -42,7 +42,7 @@ alter table public.vd_calendar_busy enable row level security;
 revoke all on public.vd_calendar_state,public.vd_calendar_busy from public,anon,authenticated;
 grant select on public.vd_calendar_state to authenticated;
 grant all on public.vd_calendar_state,public.vd_calendar_busy to service_role;
-create policy vd_calendar_state_staff on public.vd_calendar_state for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+create policy vd_calendar_state_staff on public.vd_calendar_state for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
 
 create function vd_private.call_slot_free(p_start timestamptz,p_end timestamptz) returns boolean
 language sql stable security definer set search_path='' as $$
@@ -104,7 +104,7 @@ create function public.vd_save_call_availability(p_weekly jsonb,p_duration int,p
 language plpgsql security definer set search_path='' as $$
 declare d int; rev bigint;
 begin
- if auth.uid() is null or coalesce(auth.jwt()->>'aal','')<>'aal2' or coalesce(public.vd_staff_role(),'') not in ('owner','manager') then raise exception 'Owner or manager access required';end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or coalesce(public.vd_staff_role(),'') not in ('owner','manager') then raise exception 'Owner or manager access required';end if;
  if p_duration is null or p_duration not between 15 and 120 or p_duration%15<>0 or jsonb_typeof(p_weekly)<>'object' or p_weekly is null or (select count(*) from jsonb_object_keys(p_weekly))<>7 then raise exception 'Invalid weekly availability or duration';end if;
  for d in 0..6 loop perform vd_private.validate_call_windows(p_weekly->d::text);end loop;
  perform pg_advisory_xact_lock(721604230);
@@ -120,7 +120,7 @@ create function public.vd_set_call_day(p_day date,p_windows jsonb,p_duration int
 language plpgsql security definer set search_path='' as $$
 declare rev bigint;
 begin
- if auth.uid() is null or coalesce(auth.jwt()->>'aal','')<>'aal2' or coalesce(public.vd_staff_role(),'') not in ('owner','manager') then raise exception 'Owner or manager access required';end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or coalesce(public.vd_staff_role(),'') not in ('owner','manager') then raise exception 'Owner or manager access required';end if;
  if p_day is null or p_day<(now() at time zone 'America/New_York')::date or p_day>(now() at time zone 'America/New_York')::date+90 then raise exception 'Choose a date within the next 90 days';end if;
  if p_restore is null then raise exception 'Invalid day action';end if;
  if not p_restore then
@@ -179,7 +179,7 @@ create or replace function public.vd_manage_call_slot(p_action text,p_id uuid de
 language plpgsql security definer set search_path='' as $$
 declare s public.vd_call_slots; email_addr text;
 begin
- if auth.uid() is null or coalesce(auth.jwt()->>'aal','')<>'aal2' or coalesce(public.vd_staff_role(),'') not in ('owner','manager','agent') then raise exception 'Staff access required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or coalesce(public.vd_staff_role(),'') not in ('owner','manager','agent') then raise exception 'Staff access required'; end if;
  perform pg_advisory_xact_lock(721604230);
  if p_action='create' then
   if public.vd_staff_role() not in ('owner','manager') or p_start is null or p_end is null or p_start<=now()+interval '15 minutes' or p_start>=now()+interval '90 days' or p_end<=p_start or p_end>p_start+interval '2 hours' then raise exception 'Publish a future slot (up to 90 days ahead and 2 hours long)'; end if;

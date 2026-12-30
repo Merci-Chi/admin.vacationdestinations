@@ -13,7 +13,7 @@ declare
   balance_due numeric;
 begin
   if auth.uid() is null
-    or auth.jwt()->>'aal' is distinct from 'aal2'
+    or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2')
     or not exists (
       select 1
       from public.vd_staff

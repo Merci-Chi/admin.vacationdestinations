@@ -16,7 +16,7 @@ grant select(id,starts_at,ends_at) on public.vd_call_slots to anon;
 grant select on public.vd_call_slots to authenticated;
 grant all on public.vd_call_slots to service_role;
 create policy vd_call_public on public.vd_call_slots for select to anon using(status='open' and starts_at>now()+interval '15 minutes' and starts_at<now()+interval '90 days');
-create policy vd_call_staff on public.vd_call_slots for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+create policy vd_call_staff on public.vd_call_slots for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
 
 create function vd_private.call_notice(p_slot public.vd_call_slots,p_email text,p_kind text,p_due timestamptz) returns void
 language plpgsql security definer set search_path='' as $$
@@ -59,7 +59,7 @@ create function public.vd_manage_call_slot(p_action text,p_id uuid default null,
 language plpgsql security definer set search_path='' as $$
 declare s public.vd_call_slots; email_addr text;
 begin
- if auth.uid() is null or coalesce(auth.jwt()->>'aal','')<>'aal2' or coalesce(public.vd_staff_role(),'') not in ('owner','manager','agent') then raise exception 'Staff access required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or coalesce(public.vd_staff_role(),'') not in ('owner','manager','agent') then raise exception 'Staff access required'; end if;
  if p_action='create' then
   if public.vd_staff_role() not in ('owner','manager') or p_start is null or p_end is null or p_start<=now()+interval '15 minutes' or p_start>=now()+interval '90 days' or p_end<=p_start or p_end>p_start+interval '2 hours' then raise exception 'Publish a future slot (up to 90 days ahead and 2 hours long)'; end if;
   insert into public.vd_call_slots(starts_at,ends_at) values(p_start,p_end) returning id into p_id; return p_id;
@@ -102,10 +102,10 @@ revoke all on public.vd_push_keys,public.vd_push_subscriptions,public.vd_push_jo
 grant all on public.vd_push_keys,public.vd_push_subscriptions,public.vd_push_jobs to service_role;
 grant select,delete on public.vd_push_subscriptions to authenticated;
 grant insert(endpoint,p256dh,auth_key) on public.vd_push_subscriptions to authenticated;
-create policy vd_push_own on public.vd_push_subscriptions for all to authenticated using (user_id=(select auth.uid()) and (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')) with check (user_id=(select auth.uid()) and (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+create policy vd_push_own on public.vd_push_subscriptions for all to authenticated using (user_id=(select auth.uid()) and (select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer')) with check (user_id=(select auth.uid()) and (select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
 create function public.vd_push_public_key() returns text language plpgsql security definer set search_path='' as $$
 begin
- if auth.uid() is null or coalesce(auth.jwt()->>'aal','')<>'aal2' or coalesce(public.vd_staff_role(),'') not in ('owner','manager','agent','viewer') then raise exception 'Staff access required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or coalesce(public.vd_staff_role(),'') not in ('owner','manager','agent','viewer') then raise exception 'Staff access required'; end if;
  return (select public_key from public.vd_push_keys where id=1);
 end $$;
 revoke all on function public.vd_push_public_key() from public,anon;

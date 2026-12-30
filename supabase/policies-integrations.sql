@@ -21,7 +21,7 @@ grant select,insert,update,delete on table public.vd_integration_status to servi
 drop policy if exists vd_integration_status_staff_read on public.vd_integration_status;
 create policy vd_integration_status_staff_read on public.vd_integration_status
  for select to authenticated
- using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+ using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
 commit;
 -- No connected status is seeded. A successful authenticated provider check must upsert
 -- the provider, status, and checked_at server-side; never store tokens in this table.

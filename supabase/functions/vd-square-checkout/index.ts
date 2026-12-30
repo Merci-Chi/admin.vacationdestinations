@@ -204,7 +204,7 @@ async function requireStaff(client:any,req:Request){
  const token=req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];if(!token)fail(401,"Sign in first.");
  const {data,error}=await client.auth.getUser(token);if(error||!data.user)fail(401,"Sign in again.");
  const part=token!.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"),claims=JSON.parse(atob(part.padEnd(Math.ceil(part.length/4)*4,"=")));
- if(claims.sub!==data.user.id||claims.aal!=="aal2")fail(403,"Two-factor verification required.");
+ if(claims.sub!==data.user.id||!["aal1","aal2"].includes(claims.aal))fail(403,"Sign in with your staff account.");
  const {data:s,error:se}=await client.from("vd_staff").select("role,active,setup_required,setup_completed_at").eq("user_id",data.user.id).maybeSingle();
  if(se||!s?.active||s.setup_required||!["owner","manager","agent"].includes(s.role)||s.setup_completed_at&&claims.iat<=Math.floor(Date.parse(s.setup_completed_at)/1000))fail(403,"Active staff access required.");
 }

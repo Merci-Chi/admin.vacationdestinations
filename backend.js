@@ -92,7 +92,7 @@ export async function uploadPackagePhoto(file){
  if(!db)throw Error('Sign in again before uploading photos.');
  const path='packages/'+crypto.randomUUID()+'.jpg';
  const {error}=await db.storage.from('vd-package-media').upload(path,image,{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
- if(error)throw Error(/row.level security|unauthorized|permission|403/i.test(error.message)?'Upload requires owner or manager access and completed MFA. Sign in again if needed.':error.message);
+ if(error)throw Error(/row.level security|unauthorized|permission|403/i.test(error.message)?'Upload requires owner or manager access. Sign in again if needed.':error.message);
  const url=db.storage.from('vd-package-media').getPublicUrl(path).data.publicUrl;
  if(!url)throw Error('Storage did not return a photo URL.');
  return url;

@@ -5,7 +5,7 @@ security definer
 set search_path to ''
 as $function$
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2'
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2')
     or coalesce(public.vd_staff_role(),'') not in ('owner','manager')
  then raise exception 'Manager permission required'; end if;
  perform pg_advisory_xact_lock(183741,5);

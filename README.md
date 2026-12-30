@@ -18,7 +18,7 @@ Open http://localhost:8080. With blank Supabase settings the portal opens a **cl
 - Calendar, status history, internal notes, destination/package editing, basic payment totals and CSV export (manager/owner).
 - Branded email template previews and reservation email queue; editable automation timing; individualized welcome-letter templates and printable confirmation/welcome documents.
 - Published terms and policy version history, with the public site's existing policy text imported in plain text. The original public pages remain unchanged; review all language before publication. New policies begin as empty drafts.
-- Supabase-backed staff access, MFA enrollment/challenge, invitation-only setup and password recovery when configured. Role permissions are enforced in SQL with RLS, and an isolated public catalog & policy snapshot supports later integration.
+- Supabase-backed staff access, invitation-only setup and password recovery when configured. Role permissions are enforced in SQL with RLS, and an isolated public catalog & policy snapshot supports later integration.
 - Queue processing Edge Function for Resend, intended to be invoked by a protected server scheduler.
 
 ## Production setup (do not skip)
@@ -33,9 +33,9 @@ insert into public.vd_staff(user_id,name,role,active)
 values ('REPLACE_WITH_INVITED_AUTH_USER_UUID','Jennifer','owner',true);
 ```
 
-5. Fill `config.js` using the project URL and **publishable** or legacy anon key. Never use the service role key in client code. When configured, demo mode is automatically disabled and the sign-in screen requires staff access with authenticator MFA. Set `allowDemo: false` before publishing a production-only site.
+5. Fill `config.js` using the project URL and **publishable** or legacy anon key. Never use the service role key in client code. When configured, demo mode is automatically disabled and the sign-in screen requires invitation-only staff access. Set `allowDemo: false` before publishing a production-only site.
 6. Deploy the `vd-email-worker` Edge Function. Configure secrets `VD_WORKER_SECRET`, `VD_RESEND_API_KEY`, `VD_FROM_EMAIL`, `VD_REPLY_TO` and the normal Supabase server-only project URL and service role key. Confirm sender/domain verification and use a test inbox. Configure protected POST invocation from a scheduler (e.g. Supabase Cron with secret stored in Vault, every few minutes) passing the worker secret and platform-compatible authentication. Never put secrets in the public repo or SQL history. Review server logs and test provider acceptance before enabling real delivery.
-7. Test staff roles, MFA, documented terms acceptance, email jobs, cancellation, policy versions and guest intake in a staging project with test inboxes. The SQL and Edge Function have not been applied to a live project by this repository. All provider events, customer access and browser-level smoke tests need validation in the deployed environment.
+7. Test staff roles, password sign-in, documented terms acceptance, email jobs, cancellation, policy versions and guest intake in a staging project with test inboxes. The SQL and Edge Function have not been applied to a live project by this repository. All provider events, customer access and browser-level smoke tests need validation in the deployed environment.
 8. Configure an authorized merchant processor, secure payment links/webhooks, public guest checkout and customer My Reservations using the integration plan in `INTEGRATION.md`. No card data should enter this Admin. Existing offline payment records require a unique externally verified payment reference.
 
 ## Important boundaries

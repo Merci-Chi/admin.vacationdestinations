@@ -15,7 +15,7 @@ Create or invite the specific authorized staff account through Supabase Authenti
 insert into public.vd_staff(user_id, name, role, active)
 values ('REPLACE_WITH_AUTH_USER_UUID', 'REPLACE_WITH_NAME', 'owner', true);
 ```
-The owner setup was deferred on request. No staff access was granted. The dashboard requires password sign-in and authenticator MFA. Do not disable signup globally on a shared project; RLS requires an active staff record and AAL2.
+The owner setup was deferred on request. No staff access was granted. The dashboard requires password sign-in. Do not disable signup globally on a shared project; RLS requires an active staff record and a valid authenticated session.
 
 ## Functions
 `vd-email-worker`: source at `supabase/functions/vd-email-worker/index.ts`. Deploy only when the provider and secrets are configured. JWT verification OFF; protected by `x-vd-worker-secret` on every POST. Required provider secrets: VD_WORKER_SECRET, VD_RESEND_API_KEY, VD_FROM_EMAIL, VD_REPLY_TO. Optional VD_BRAND_BASE_URL=https://admin.vacationdestinationfl.com. Supabase injects SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; never use them in the browser. Schedule only after a controlled delivery test.

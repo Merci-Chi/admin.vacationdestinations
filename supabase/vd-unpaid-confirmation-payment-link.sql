@@ -136,7 +136,7 @@ declare
   balance_due numeric;
 begin
   if auth.uid() is null
-    or auth.jwt()->>'aal' is distinct from 'aal2'
+    or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2')
     or not exists (
       select 1
       from public.vd_staff
@@ -304,7 +304,7 @@ CREATE OR REPLACE FUNCTION vd_private.manual_email(p_reservation text, p_templat
 AS $function$
 declare r jsonb;
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
  select body into r from public.vd_admin_records where kind='reservation' and record_id=p_reservation;
  if r is null then raise exception 'Reservation not found'; end if;
  if p_template in ('payment','payment-reminder') or (p_template='confirmation' and (coalesce((r->>'paid')::numeric,0)<coalesce((r->>'price')::numeric,0)+coalesce((r->>'fees')::numeric,0))) then raise exception 'Review this email with a verified payment link first'; end if;

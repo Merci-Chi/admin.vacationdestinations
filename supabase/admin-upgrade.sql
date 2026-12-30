@@ -100,7 +100,7 @@ from media where p.kind='package' and p.record_id=media.id and not(p.body ? 'pho
 create or replace function vd_private.vd_reorder_packages(p_ids text[])
 returns void language plpgsql security definer set search_path='' as $$
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager')) then raise exception 'Manager permission required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager')) then raise exception 'Manager permission required'; end if;
  perform pg_advisory_xact_lock(183741,5);
  if p_ids is null or cardinality(p_ids)<>(select count(*) from public.vd_admin_records where kind='package')
   or cardinality(p_ids)<>(select count(distinct id) from unnest(p_ids) id)
@@ -119,7 +119,7 @@ create or replace function vd_private.vd_queue_reviewed_email(p_reservation text
 returns void language plpgsql security definer set search_path='' as $$
 declare r jsonb; t jsonb; k text;
 begin
- if auth.uid() is null or auth.jwt()->>'aal' is distinct from 'aal2' or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
+ if auth.uid() is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or not exists(select 1 from public.vd_staff where user_id=auth.uid() and active and role in ('owner','manager','agent')) then raise exception 'Staff permission required'; end if;
  if p_request_id is null or p_request_id !~ '^[A-Za-z0-9-]{8,100}$' then raise exception 'Invalid request ID'; end if;
  if p_subject is null or length(btrim(p_subject))=0 or length(p_subject)>250 or p_subject ~ '[\r\n]' or p_body is null or length(btrim(p_body))=0 or length(p_body)>30000 then raise exception 'Invalid email text'; end if;
  select body into r from public.vd_admin_records where kind='reservation' and record_id=p_reservation;
@@ -152,5 +152,5 @@ values('vd-package-media','vd-package-media',true,5242880,array['image/jpeg','im
 on conflict(id) do nothing;
 drop policy if exists vd_package_media_upload on storage.objects;
 create policy vd_package_media_upload on storage.objects for insert to authenticated with check
-(bucket_id='vd-package-media' and (storage.foldername(name))[1]='packages' and (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager'));
+(bucket_id='vd-package-media' and (storage.foldername(name))[1]='packages' and (select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager'));
 commit;

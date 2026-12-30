@@ -15,7 +15,7 @@ Deno.serve(async req=>{
   const {data:u,error:e}=await client.auth.getUser(token);if(e||!u.user)return json({error:"Sign in first"},401);
   const claims=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
   const {data:role,error:re}=await client.rpc("vd_staff_role");
-  if(re||claims.aal!=="aal2"||!["owner","manager"].includes(role))return json({error:"Owner or manager access with MFA required"},403);
+  if(re||!["aal1","aal2"].includes(claims.aal)||!["owner","manager"].includes(role))return json({error:"Owner or manager access required"},403);
   const {action}=await req.json();if(!["connect","sync","disconnect"].includes(action))return json({error:"Invalid action"},400);
   if(action==="connect"){const result=await relay("start");return json({ok:true,url:result.url});}
   const db=createClient(env("SUPABASE_URL"),env("SUPABASE_SERVICE_ROLE_KEY"),{auth:{persistSession:false}});

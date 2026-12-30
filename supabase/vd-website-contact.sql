@@ -20,7 +20,7 @@ revoke all on public.vd_website_contact from anon,authenticated;
 grant select on public.vd_website_contact to anon,authenticated;
 grant update(phone,button_text,email,business_hours,show_header,show_floating,show_packages,show_footer,enable_callback,enable_analytics) on public.vd_website_contact to authenticated;
 create policy vd_contact_read on public.vd_website_contact for select to anon,authenticated using(id=1);
-create policy vd_contact_manage on public.vd_website_contact for update to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager')) with check(id=1 and (select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager'));
+create policy vd_contact_manage on public.vd_website_contact for update to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager')) with check(id=1 and (select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager'));
 
 create table if not exists public.vd_inquiries (
   id uuid primary key default gen_random_uuid(),
@@ -46,9 +46,9 @@ grant insert(name,phone,email,package_interest,guest_message) on public.vd_inqui
 grant select,insert on public.vd_inquiries to authenticated;
 grant update(name,phone,email,package_interest,guest_message,source,status,assigned_agent,internal_notes,follow_up,reservation_id) on public.vd_inquiries to authenticated;
 create policy vd_inquiries_submit on public.vd_inquiries for insert to anon with check(is_callback and source='Website' and status='New' and assigned_agent='' and internal_notes='' and follow_up is null and reservation_id is null and exists(select 1 from public.vd_website_contact where id=1 and enable_callback));
-create policy vd_inquiries_read on public.vd_inquiries for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
-create policy vd_inquiries_staff_insert on public.vd_inquiries for insert to authenticated with check ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent') and not is_callback);
-create policy vd_inquiries_staff_update on public.vd_inquiries for update to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent')) with check ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent'));
+create policy vd_inquiries_read on public.vd_inquiries for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+create policy vd_inquiries_staff_insert on public.vd_inquiries for insert to authenticated with check ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent') and not is_callback);
+create policy vd_inquiries_staff_update on public.vd_inquiries for update to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent')) with check ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent'));
 
 create table if not exists public.vd_website_events (
   id bigint generated always as identity primary key,
@@ -62,7 +62,7 @@ revoke all on public.vd_website_events from anon,authenticated;
 grant insert(event,page) on public.vd_website_events to anon;
 grant select on public.vd_website_events to authenticated;
 create policy vd_event_submit on public.vd_website_events for insert to anon with check(exists(select 1 from public.vd_website_contact where id=1 and enable_analytics));
-create policy vd_event_staff on public.vd_website_events for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
+create policy vd_event_staff on public.vd_website_events for select to authenticated using ((select auth.jwt()->>'aal') in ('aal1','aal2') and (select public.vd_staff_role()) in ('owner','manager','agent','viewer'));
 
 create or replace function public.vd_website_report()
 returns table(page text,event text,total bigint)
