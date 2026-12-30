@@ -11,6 +11,19 @@ Deno.serve(async req=>{
   const p=JSON.parse(raw);
   if(p.website||typeof p.slot!=="string"||typeof p.name!=="string"||typeof p.email!=="string"||typeof p.phone!=="string"||typeof p.interest!=="string")return respond({error:"Invalid contact details"},400);
   const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
+  // The database locks the slot; a live Google free/busy check additionally catches newly added conflicts.
+  const {data:state,error:stateError}=await db.from("vd_calendar_state").select("connected,generation").eq("id",1).single();
+  if(stateError)return respond({error:"Availability could not be verified. Please refresh."},503);
+  if(state.connected){
+   const {data:slot,error:slotError}=await db.from("vd_call_slots").select("starts_at,ends_at,status").eq("id",p.slot).maybeSingle();
+   if(slotError||!slot||slot.status!=="open")return respond({error:"This appointment is no longer available"},409);
+   try{
+    const r=await fetch("https://glonbvrcudwuzjundrii.supabase.co/functions/v1/vd-calendar-relay",{method:"POST",headers:{"Content-Type":"application/json","x-vd-relay-secret":Deno.env.get("VD_MAIL_RELAY_SECRET")||""},body:JSON.stringify({action:"check",generation:state.generation,start:slot.starts_at,end:slot.ends_at}),signal:AbortSignal.timeout(20000)});
+    const j=await r.json();
+    if(!r.ok||!j.ok)return respond({error:"Calendar availability could not be verified. Please try again."},503);
+    if(j.free!==true)return respond({error:"This appointment is no longer available. Choose another time."},409);
+   }catch{return respond({error:"Calendar availability could not be verified. Please try again."},503);}
+  }
   const {data,error}=await db.rpc("vd_book_call",{p_slot:p.slot,p_name:p.name,p_email:p.email,p_phone:p.phone,p_interest:p.interest});
   if(error)return respond({error:/no longer available|already booked|Invalid contact details/.test(error.message)?error.message:"Unable to book this appointment. Please refresh or call Jennifer."},409);
   return respond({ok:true,appointment:data});
