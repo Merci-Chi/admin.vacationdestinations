@@ -24,8 +24,11 @@ Deno.serve(async req=>{
     if(j.free!==true)return respond({error:"This appointment is no longer available. Choose another time."},409);
    }catch{return respond({error:"Calendar availability could not be verified. Please try again."},503);}
   }
-  const {data,error}=await db.rpc("vd_book_call",{p_slot:p.slot,p_name:p.name,p_email:p.email,p_phone:p.phone,p_interest:p.interest});
-  if(error)return respond({error:/no longer available|already booked|Invalid contact details/.test(error.message)?error.message:"Unable to book this appointment. Please refresh or call Jennifer."},409);
+  if(p.package_id!==undefined&&(typeof p.package_id!=="string"||!/^[a-z0-9_-]{2,100}$/.test(p.package_id)))return respond({error:"Invalid package selection"},400);
+  const {data,error}=p.package_id!==undefined
+   ?await db.rpc("vd_book_package_call",{p_slot:p.slot,p_name:p.name,p_email:p.email,p_phone:p.phone,p_package_id:p.package_id})
+   :await db.rpc("vd_book_call",{p_slot:p.slot,p_name:p.name,p_email:p.email,p_phone:p.phone,p_interest:p.interest});
+  if(error)return respond({error:/no longer available|already booked|Invalid contact details|Invalid package selection/.test(error.message)?error.message:"Unable to book this appointment. Please refresh or call Jennifer."},409);
   return respond({ok:true,appointment:data});
  }catch{return respond({error:"Unable to book this appointment. Please try again."},400)}
 });
