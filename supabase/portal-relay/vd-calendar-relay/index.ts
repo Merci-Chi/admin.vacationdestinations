@@ -81,7 +81,7 @@ Deno.serve(async req=>{
    const get=await google(a,path);const absent=[404,410].includes(get.status);
    if(!absent){if(!get.ok)throw Error("Calendar lookup failed");const event=await get.json();if(event.extendedProperties?.private?.vdAppointmentId!==p.slot)throw Error("Event ownership mismatch");}
    if(p.action==="delete"){if(!absent){const res=await google(a,path,"DELETE");if(!res.ok&&![404,410].includes(res.status))throw Error("Calendar event deletion failed");}return json({ok:true});}
-   const [start,end]=interval(p);const event={id,summary:"Vacation Destinations phone appointment",description:"Manage this appointment in "+admin+"#appointments",start:{dateTime:start,timeZone:"America/New_York"},end:{dateTime:end,timeZone:"America/New_York"},visibility:"private",transparency:"opaque",extendedProperties:{private:{vdAppointmentId:p.slot}}};
+   const [start,end]=interval(p);const event={id,summary:"Vacation Destinations appointment",description:"Manage this appointment in "+admin+"#appointments",start:{dateTime:start,timeZone:"America/New_York"},end:{dateTime:end,timeZone:"America/New_York"},visibility:"private",transparency:"opaque",extendedProperties:{private:{vdAppointmentId:p.slot}}};
    const res=await google(a,absent?"/calendars/primary/events":path,absent?"POST":"PATCH",event);if(!res.ok)throw Error("Calendar event write failed");
    return json({ok:true});
   }
