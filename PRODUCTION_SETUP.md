@@ -10,12 +10,12 @@ Supabase project: wfxuxrvygyzonkflpwoq (shared project; do not change global Aut
 3. `supabase/production-intake.sql` connects newly inserted valid checkout requests to the admin, pending review. It does not assert terms versions or payment completion. Unknown packages remain in the original intake table for review. This SQL is safe to run again.
 
 ## Staff
-Create or invite the specific authorized staff account through Supabase Authentication. Add the exact confirmed user UUID using:
+An existing confirmed Supabase Auth account can sign in as soon as its active Vacation Destinations staff role is granted. No invitation is required. For an existing account with its own permanent password, add the exact user UUID using:
 ```sql
-insert into public.vd_staff(user_id, name, role, active)
-values ('REPLACE_WITH_AUTH_USER_UUID', 'REPLACE_WITH_NAME', 'owner', true);
+insert into public.vd_staff(user_id, name, role, active, setup_required)
+values ('REPLACE_WITH_AUTH_USER_UUID', 'REPLACE_WITH_NAME', 'owner', true, false);
 ```
-The owner setup was deferred on request. No staff access was granted. The dashboard requires password sign-in. Do not disable signup globally on a shared project; RLS requires an active staff record and a valid authenticated session.
+For a newly created account issued a temporary password, use `setup_required=true` instead so it must set its permanent password before accessing records. The dashboard requires password sign-in and an active role. Do not disable signup globally on a shared project; RLS requires an active staff record and a valid authenticated session.
 
 ## Functions
 `vd-email-worker`: source at `supabase/functions/vd-email-worker/index.ts`. Deploy only when the provider and secrets are configured. JWT verification OFF; protected by `x-vd-worker-secret` on every POST. Required provider secrets: VD_WORKER_SECRET, VD_RESEND_API_KEY, VD_FROM_EMAIL, VD_REPLY_TO. Optional VD_BRAND_BASE_URL=https://admin.vacationdestinationfl.com. Supabase injects SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; never use them in the browser. Schedule only after a controlled delivery test.
