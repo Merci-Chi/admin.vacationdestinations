@@ -492,3 +492,10 @@ dialog.booking-share-dialog{width:min(520px,calc(100% - 24px));max-width:520px}
  dialog.booking-share-dialog .panel-body{flex:0 1 auto;min-height:0}
  dialog.booking-share-dialog .dialog-content{flex:0 1 auto}
 }
+
+/* Website contact and customer inquiry management. */
+.vd-contact-options{display:grid;gap:8px;padding:12px;border:1px solid #e3e8e3;border-radius:10px;background:#f9fcfa}
+.vd-contact-options .check{margin:0;min-height:34px;align-items:center}
+#website-contact-form{max-width:720px}
+#inquiry-search{min-width:0;flex:1}
+@media(max-width:600px){#inquiry-search{width:100%}.vd-contact-options{padding:10px}}

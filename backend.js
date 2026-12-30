@@ -24,6 +24,14 @@ export async function load(){
  if(!pe)for(const p of records.policy||[]){const row=published.find(x=>x.id===p.id&&x.version===p.version);if(row)p.publishedAt=p.version===1&&p.id==='privacy-policy'?'2024-01-01':p.version===1&&p.id==='cookie-policy'?'2026-12-18':row.published_at;}
  const {data:providers,error:ie}=await db.from('vd_integration_status').select('provider,status,checked_at');
  records.integrations=ie?null:(providers||[]);
+ const [contact,inquiries,report]=await Promise.all([
+  db.from('vd_website_contact').select('*').eq('id',1).maybeSingle(),
+  db.from('vd_inquiries').select('*').order('created_at',{ascending:false}),
+  db.rpc('vd_website_report')
+ ]);
+ records.websiteContact=contact.error?null:contact.data;
+ records.inquiry=inquiries.error?null:(inquiries.data||[]);
+ records.websiteReport=report.error?null:(report.data||[]);
  records.email=jobs.map(j=>({id:j.id,reservationId:j.reservation_id,to:j.recipient,subject:j.subject,body:j.body,status:j.status,due:j.due_at,templateId:j.template_id,lastError:j.last_error||null,providerId:j.provider_id||null,attempts:j.attempts,leaseUntil:j.lease_until||null}));
  return records;
 }
@@ -84,4 +92,20 @@ export async function importWebsiteCatalog(){
  const rows=Object.entries(initial).flatMap(([kind,items])=>items.filter(item=>!(records[kind]||[]).some(x=>x.id===item.id)).map(item=>({kind,record_id:item.id,body:item})));
  if(!rows.length)return 0;
  const {error}=await db.from('vd_admin_records').upsert(rows,{onConflict:'kind,record_id',ignoreDuplicates:true});if(error)throw Error(error.message);return rows.length;
+}
+
+// Public website contact and lead management. Row access is enforced by database policies.
+export async function saveContactSettings(values){
+ if(!db)throw Error('Please sign in.');
+ const {data,error}=await db.from('vd_website_contact').update(values).eq('id',1).select().maybeSingle();
+ if(error||!data)throw Error(error?.message||'Website settings were not saved. Manager access is required.');
+ return data;
+}
+export async function saveInquiry(item){
+ if(!db)throw Error('Please sign in.');
+ const {id,...values}=item;
+ const request=id?db.from('vd_inquiries').update(values).eq('id',id):db.from('vd_inquiries').insert({...values,is_callback:false});
+ const {data,error}=await request.select().single();
+ if(error||!data)throw Error(error?.message||'Inquiry was not saved.');
+ return data;
 }
