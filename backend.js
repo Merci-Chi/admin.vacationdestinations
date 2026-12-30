@@ -29,8 +29,21 @@ export async function load(){
   db.from('vd_inquiries').select('*').order('created_at',{ascending:false}),
   db.rpc('vd_website_report')
  ]);
- const calls=await db.from('vd_call_slots').select('*').order('starts_at',{ascending:true}).limit(500);
- records.callSlots=calls.error?null:calls.data;
+ const callToday=new Date().toISOString();
+ const [booked,history,manual,availability,overrides,summary,calendarState]=await Promise.all([
+  db.from('vd_call_slots').select('*').eq('status','booked').order('starts_at',{ascending:true}).limit(1000),
+  db.from('vd_call_slots').select('*').in('status',['completed','cancelled']).order('starts_at',{ascending:false}).limit(300),
+  db.from('vd_call_slots').select('*').eq('source','manual').eq('status','open').gte('starts_at',callToday).order('starts_at',{ascending:true}).limit(500),
+  db.from('vd_call_availability').select('*').eq('id',1).maybeSingle(),
+  db.from('vd_call_day_overrides').select('*').gte('day',new Date(Date.now()-86400000).toISOString().slice(0,10)).order('day'),
+  db.rpc('vd_call_open_summary'),
+  db.from('vd_calendar_state').select('*').eq('id',1).maybeSingle()
+ ]);
+ records.callSlots=booked.error||history.error||manual.error?null:[...(booked.data||[]),...(history.data||[]),...(manual.data||[])];
+ records.callAvailability=availability.error?null:availability.data;
+ records.callOverrides=overrides.error?[]:overrides.data;
+ records.callSummary=summary.error?null:summary.data;
+ records.callCalendarState=calendarState.error?null:calendarState.data;
  records.websiteContact=contact.error?null:contact.data;
  records.inquiry=inquiries.error?null:(inquiries.data||[]);
  records.websiteReport=report.error?null:(report.data||[]);
