@@ -11,6 +11,9 @@ Deno.serve(async req=>{
   const p=JSON.parse(raw);
   if(p.website||typeof p.slot!=="string"||typeof p.name!=="string"||typeof p.email!=="string"||typeof p.phone!=="string"||typeof p.interest!=="string")return respond({error:"Invalid contact details"},400);
   const preference=p.preference??"call";
+  const timezone=p.timezone??"America/New_York";
+  if(typeof timezone!=="string"||timezone.length>100)return respond({error:"Invalid time zone"},400);
+  try{new Intl.DateTimeFormat("en-US",{timeZone:timezone});}catch{return respond({error:"Invalid time zone"},400);}
   if(!["call","text","email"].includes(preference))return respond({error:"Invalid contact details"},400);
   const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
   // The database locks the slot; a live Google free/busy check additionally catches newly added conflicts.
@@ -27,8 +30,8 @@ Deno.serve(async req=>{
    }catch{return respond({error:"Calendar availability could not be verified. Please try again."},503);}
   }
   if(p.package_id!==undefined&&(typeof p.package_id!=="string"||!/^[a-z0-9_-]{2,100}$/.test(p.package_id)))return respond({error:"Invalid package selection"},400);
-  const {data,error}=await db.rpc("vd_book_appointment",{p_slot:p.slot,p_name:p.name,p_email:p.email,p_phone:p.phone,p_interest:p.interest,p_preference:preference,p_package_id:p.package_id??null});
-  if(error)return respond({error:/no longer available|already booked|Invalid contact details|Invalid package selection|This package is no longer available/.test(error.message)?error.message:"Unable to book this appointment. Please refresh or call Jennifer."},409);
+  const {data,error}=await db.rpc("vd_book_appointment_in_zone",{p_slot:p.slot,p_name:p.name,p_email:p.email,p_phone:p.phone,p_interest:p.interest,p_preference:preference,p_package_id:p.package_id??null,p_timezone:timezone});
+  if(error)return respond({error:/no longer available|already booked|Invalid contact details|Invalid time zone|Invalid package selection|This package is no longer available/.test(error.message)?error.message:"Unable to book this appointment. Please refresh or call Jennifer."},409);
   return respond({ok:true,appointment:data});
  }catch{return respond({error:"Unable to book this appointment. Please try again."},400)}
 });
